@@ -606,7 +606,7 @@ body{background:var(--ink)}
       <p class="sub">올해 다녀온 경기로 2026 직관을 결산해 볼까요?</p>
       <div class="seg" role="group" aria-label="리그 선택"><button type="button" data-lg="k1" aria-pressed="true">K리그1</button><button type="button" data-lg="k2" aria-pressed="false">K리그2</button></div>
       <div class="teams" id="teams"></div>
-      <p class="credit">비공식 팬 프로젝트 · 경기 기록 출처: K리그 공식 홈페이지(kleague.com)</p>
+      <p class="credit">비공식 팬 프로젝트 · 경기 기록 출처: K리그 공식 홈페이지(kleague.com)<br>익명 방문 통계를 수집해요</p>
     </div>
   </section>
 
@@ -2315,5 +2315,29 @@ function themeDecorate(cards){const cs=getComputedStyle(document.documentElement
       ["1","2","3"].forEach(n=>{const v=`var(--b${n})`,m=p=>`color-mix(in oklab,${v} ${p}%,transparent)`;b.style.setProperty(`--e${n}`,`${v} 0%,${m(78)} 22%,${m(50)} 42%,${m(24)} 60%,${m(8)} 74%,${m(0)} 86%`)});
       if(!c.querySelector(".grainx")){const g=document.createElement("div");g.className="grainx";g.setAttribute("aria-hidden","true");b.after(g)}}})}
 </script>
+<script>
+/* 이용 기록: GoatCounter 이벤트. 쿠키 없이 횟수만 센다. */
+(()=>{const q=[];let n=0;
+  const send=(path,title)=>{const g=window.goatcounter;if(g&&g.count){g.count({path,title:title||path,event:true});return true}return false};
+  const ev=(path,title)=>{if(!send(path,title)){q.push([path,title]);if(n++<1)setTimeout(flush,1500)}};
+  const flush=()=>{while(q.length&&send(...q[0]))q.shift();if(q.length&&n++<10)setTimeout(flush,1500)};
+  window.trackEvent=ev;
+  /* 바로가기 링크(?team=, #팀)로 들어온 경우 */
+  try{const s=new URLSearchParams(location.search).get("team")||decodeURIComponent(location.hash.slice(1));
+    if(s){const k=(typeof team==="string"&&team)||s.trim();ev("entry/team/"+k,"바로가기 유입: "+k)}}catch(e){}
+  /* 팀 선택 */
+  document.addEventListener("click",e=>{const b=e.target.closest("#teams button");if(b)ev("team/"+b.dataset.k,"팀 선택: "+b.dataset.k)},true);
+  /* 결산 시작 / 마지막 카드 도착 (한 번 볼 때마다 한 번씩) */
+  let ended=false;
+  const s0=window.startStory;window.startStory=function(){ended=false;ev("story/start","결산 시작");return s0.apply(this,arguments)};
+  const g0=window.go;window.go=function(){const r=g0.apply(this,arguments);
+    try{if(!ended&&cards.length&&idx===cards.length-1){ended=true;ev("story/end","마지막 카드 도착")}}catch(e){}return r};
+  /* 저장·공유 버튼 */
+  const B={saveimg:["share/save-one","이미지 저장"],saveall:["share/save-all","전체 저장"],shareimg:["share/share","공유하기"],copy:["share/copy","요약 복사"]};
+  document.addEventListener("click",e=>{const b=e.target.closest("button[id]");if(b&&B[b.id])ev(...B[b.id])},true);
+})();
+</script>
+<script data-goatcounter="https://kleague-recap-2026.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+
 </body>
 </html>

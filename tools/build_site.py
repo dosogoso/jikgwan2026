@@ -6,7 +6,7 @@ os.makedirs(P('build'),exist_ok=True)
 import re,sys
 SITE_URL=sys.argv[1] if len(sys.argv)>1 else "https://kleague-recap-2026.dosogoso.workers.dev"
 # 방문 통계. 비워 두면 해당 스크립트와 안내 문구를 넣지 않아요.
-GOATCOUNTER_CODE=""   # goatcounter.com 사이트 코드 (예: "jikgwan2026" → jikgwan2026.goatcounter.com)
+GOATCOUNTER_CODE="kleague-recap-2026"   # goatcounter.com 사이트 코드 (예: "jikgwan2026" → jikgwan2026.goatcounter.com)
 CF_BEACON_TOKEN=""    # Cloudflare Web Analytics 스니펫의 data-cf-beacon token 값
 src=open(P('build','reveal.html'),encoding='utf-8').read()
 src=re.sub(r'^<title>.*?</title>\n','',src,count=1)
