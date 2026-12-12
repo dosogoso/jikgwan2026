@@ -58,7 +58,7 @@ RAW 한 줄 형식: `MMDD 라운드 홈 원정 홈골 원정골 관중 원정관
 `tools/build_site.py` 맨 위의 두 값으로 켜고 꺼요. 비워 두면 스크립트를 넣지 않아요. 화면에 통계 안내 문구는 넣지 않아요(2026-12-12 DS 결정).
 
 - `GOATCOUNTER_CODE = "kleague-recap-2026"` → 통계 화면 https://kleague-recap-2026.goatcounter.com (2026-12-12부터)
-- `CF_BEACON_TOKEN` → Cloudflare Web Analytics 토큰(아직 비어 있음)
+- `CF_BEACON_TOKEN` → Cloudflare Web Analytics (2026-12-12부터). 대시보드 왼쪽 Web Analytics에서 확인
 
 GoatCounter 이벤트(쿠키 없이 횟수만):
 

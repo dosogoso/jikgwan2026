@@ -7,7 +7,7 @@ import re,sys
 SITE_URL=sys.argv[1] if len(sys.argv)>1 else "https://kleague-recap-2026.dosogoso.workers.dev"
 # 방문 통계. 비워 두면 해당 스크립트와 안내 문구를 넣지 않아요.
 GOATCOUNTER_CODE="kleague-recap-2026"   # goatcounter.com 사이트 코드 (예: "jikgwan2026" → jikgwan2026.goatcounter.com)
-CF_BEACON_TOKEN=""    # Cloudflare Web Analytics 스니펫의 data-cf-beacon token 값
+CF_BEACON_TOKEN="a036a31d357745c4b237576f6c08b71f"    # Cloudflare Web Analytics 스니펫의 data-cf-beacon token 값
 src=open(P('build','reveal.html'),encoding='utf-8').read()
 src=re.sub(r'^<title>.*?</title>\n','',src,count=1)
 src=src.replace('<meta name="claude:viewport-fit-sides" content="cover">\n','',1)
@@ -97,7 +97,7 @@ if GOATCOUNTER_CODE or CF_BEACON_TOKEN:
         tail+=ANALYTICS_JS+f'\n<script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n'
     if CF_BEACON_TOKEN:
         assert re.fullmatch(r'[0-9a-f]{32}',CF_BEACON_TOKEN),CF_BEACON_TOKEN
-        tail+=f'''<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "{CF_BEACON_TOKEN}"}}'></script>\n'''
+        tail+=f'''<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "{CF_BEACON_TOKEN}"}}'></script>\n'''
     src=src+'\n'+tail
 open(P('public','index.html'),'w',encoding='utf-8',newline='\n').write(head+src+'\n</body>\n</html>\n')
 print('ok',len(head+src))
