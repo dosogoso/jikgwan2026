@@ -482,7 +482,8 @@ body{background:var(--ink)}
 .fc-ic{width:42%;margin:auto auto 2px}
 .fc-team{font-family:var(--display);font-size:clamp(22px,6cqw,30px);line-height:1;padding-top:4px}
 .fc-ic svg{width:100%;height:auto;display:block}
-.fc-ic+.fc-name{margin-top:0;margin-bottom:12px}
+/* 2026-12-13 DS: 문양이 아래로 쏠려 보여 위로 — 남는 공간을 문양 위와 이름 아래로 나눔 */
+.fc-ic+.fc-name{margin:0 0 auto;padding-bottom:12px}
 .fc-st{margin-bottom:16%}
 .teams button{position:relative}
 .teams .rk{position:absolute;top:7px;right:9px;font-style:normal;font-family:var(--mono);font-size:11px;font-weight:600;opacity:.5}
@@ -731,18 +732,16 @@ const LEAGUES={
   rivals:{"서울|인천":"경인 더비","울산|포항":"동해안 더비","울산|전북":"현대가 더비","서울|안양":"연고지 더비"},
   segs:[["1로빈",1,11],["2로빈",12,22],["3로빈",23,33],["스플릿 라운드",34,38],["승강 플레이오프",39,40]], cycles:3, final:true,
   facts:[
-   {teams:["광주"],eb:"K리그1 잔류",big:"3–2",h:"잔류 확정, 축하해요!",p:"목동 원정 1차전 1-1에 이어, 12일 홈 2차전에서 서울E를 2-1로 꺾었어요. 아이데일과 반 흐룬스벤이 골을 넣었어요. 마지막 휘슬까지 함께 버텨 낸 시즌, 다음 시즌도 K리그1에서 만나요!",note:"승강 플레이오프 합계 3-2 (1차전 1-1 · 2차전 2-1)",chip:"실제 기록"},
-
-   {teams:["울산", "인천", "서울", "안양", "전북"],race:true,eb:"득점왕 레이스",h:{"울산": "야고, 17골로 득점왕!", "인천": "무고사, 16골로 득점 공동 2위", "서울": "클리말라, 16골로 득점 공동 2위", "안양": "마테우스, 14골로 득점 4위", "전북": "티아고, 13골로 득점 공동 5위"},
+   /* 2026-12-13 DS: 구단 사실 카드는 축하할 일만(우승·승격·잔류·준우승·MVP 등). 경기 하나짜리·애매한 카드와 득점왕 레이스는 뺌. 맨 위 작은 제목에 '축하해요' */
+   {teams:["광주"],eb:"축하해요 · K리그1 잔류",big:"3–2",h:"끝까지 지켜 낸 K리그1",p:"목동 원정 1차전 1-1에 이어, 12일 홈 2차전에서 서울E를 2-1로 꺾었어요. 아이데일과 반 흐룬스벤이 골을 넣었어요. 마지막 휘슬까지 함께 버텨 낸 시즌, 다음 시즌도 K리그1에서 만나요!",note:"승강 플레이오프 합계 3-2 (1차전 1-1 · 2차전 2-1)",chip:"실제 기록"},
+   {teams:["서울"],eb:"축하해요 · 2026 K리그1 챔피언",big:"7",unit:"번째 별",h:"10년 만의 우승",p:"10월 24일 홈에서 강원과 1-1로 비기며 우승을 확정했어요. 2016년 이후 10년 만이자 통산 7번째 별. 기다린 만큼 더 값진 우승이에요.",note:"최종 22승 8무 8패, 승점 74",chip:"실제 기록"},
+   {teams:["대전"],eb:"축하해요 · 2026 K리그1 준우승",big:"2",unit:"위",h:"K리그1 준우승",p:"챔피언 서울에 이어 2위로 시즌을 마쳤어요. 한 시즌 내내 함께한 응원이 만든 준우승이에요.",note:"2026 K리그1 최종",chip:"실제 기록"},
+   {teams:["울산"],eb:"축하해요 · K리그1 MVP",h:"이동경 MVP 수상!<br>울산 5년 연속 MVP 배출",p:"5시즌 연속으로 울산 선수가 K리그1 MVP를 받았어요. 올해는 이동경이 2년 연속 MVP에 올랐고, 13도움으로 도움상도 받았어요.",note:"2026 K리그 대상 시상식",chip:"실제 기록"},
+   /* 2026-12-13 DS: 득점왕은 예전 득점 레이스 카드 모양으로, 득점왕이 나온 구단에만 따로 */
+   {teams:["울산"],race:true,eb:"축하해요 · K리그1 득점왕",h:{"울산": "야고, 17골로 득점왕!"},
     rows:[["야고", "울산", 17, "울산"], ["무고사", "인천", 16, "인천"], ["클리말라", "서울", 16, "서울"], ["마테우스", "안양", 14, "안양"], ["이동경", "울산", 13, "울산"], ["티아고", "전북", 13, "전북"]],
     note:"최종 기록",chip:"실제 기록"},
-   {teams:["서울"],eb:"2026 K리그1 챔피언",big:"7",unit:"번째 별",h:"10년 만의 우승, 축하해요!",p:"10월 24일 홈에서 강원과 1-1로 비기며 우승을 확정했어요. 2016년 이후 10년 만이자 통산 7번째 별. 기다린 만큼 더 값진 우승이에요.",note:"최종 22승 8무 8패, 승점 74",chip:"실제 기록"},
-   {teams:["울산"],eb:"도움 부문 1위",big:"13",unit:"도움",h:"이동경의 패스",p:"이동경이 13도움으로 도움 1위에 올랐어요. 골도 13골, 시즌 공격포인트만 26개예요. 울산은 2년 만에 파이널A로 돌아왔어요.",note:"최종 기록",chip:"실제 기록"},
-   {teams:["전북"],eb:"10월 18일",big:"3–2",h:"같은 날, 다른 의미",p:"제주를 3-2로 꺾고 파이널A를 확정했어요. 1년 전 같은 날엔 통산 10번째 우승을 확정했었죠.",note:"32라운드",chip:"실제 기록"},
-   {teams:["강원"],eb:"구단 새 역사",big:"3",unit:"년 연속",h:"창단 첫 3연속 파이널A",p:"통산 6번째 파이널A이자 창단 첫 3년 연속 진출. 지난해보다 한 라운드 빨리 확정했어요.",note:"32라운드 기준",chip:"실제 기록"},
-   {teams:["김천"],eb:"선두 킬러",big:"20",unit:"무",h:"비기는 데 진심, 그리고 서울 상대 무패",p:"38경기 중 20경기가 무승부. 챔피언 서울을 상대로는 시즌 1승 2무로 한 번도 지지 않았어요.",note:"최종 기록",chip:"실제 기록"},
-   {teams:["부천"],eb:"구단 첫 K리그1 승리",big:"3–2",h:"승격팀이 챔피언을 잡던 날",p:"3월 1일 개막전, 전주성에서 디펜딩 챔피언 전북을 꺾고 구단 역사상 첫 K리그1 승리를 신고했어요.",note:"2026 개막 라운드",chip:"실제 기록"},
-   {teams:["대전"],eb:"극장승",big:"3–2",h:"광주전, 끝까지",p:"32라운드 광주전에서 3-2 극장승을 거두며 파이널A 경쟁을 이어갔어요.",note:"10월 18일",chip:"실제 기록"}]},
+   {teams:["강원"],eb:"축하해요 · 구단 새 역사",big:"3",unit:"년 연속",h:"창단 첫 3연속 파이널A",p:"통산 6번째 파이널A이자 창단 첫 3년 연속 진출. 지난해보다 한 라운드 빨리 확정했어요.",note:"32라운드 기준",chip:"실제 기록"}]},
  k2:{name:"K리그2",seed:2027,
   teams:[
    {k:"수원",hv:["#1b4aa0", "#ffffff", "#e4002b"],en:"SUWON BLUEWINGS",st:"수원월드컵경기장",a:"#2050ad",b:"#ffffff",on:"#fff",kit:"suwon",c:"#16246a",cf:"#16246a",gl:"#ffffff",lat:37.287,lng:127.037,ppg:2.19},
@@ -765,19 +764,18 @@ const LEAGUES={
   rivals:{"수원|수원FC":"수원 더비","부산|경남":"낙동강 더비","수원|서울E":"뉴 슈퍼매치"},
   segs:[["1로빈",1,17],["2로빈",18,34],["플레이오프",35,36],["승강 플레이오프",37,38]], cycles:2, final:false,
   facts:[
-   {teams:["수원"],eb:"2026 K리그2 챔피언",big:"21",unit:"승으로 우승",h:"K리그2 우승, 축하해요!",p:"21승 7무 4패, 승점 70으로 정상에 올랐어요. 11월 8일 승격을 먼저 확정하고, 11월 21일 우승까지 차지했어요. 3년 만에 돌아가는 K리그1, 다음 시즌에 만나요!",note:"2026 K리그2 최종",chip:"실제 기록"},
-   {teams:["수원FC"],eb:"승격 확정",big:"K리그1",unit:"",h:"승격 축하해요!",p:"다음 시즌은 K리그1 무대에서 만나요. 한 시즌 내내 함께 버틴 응원이 만든 승격이에요.",note:"2026 K리그2 최종",chip:"실제 기록"},
-   {teams:["대구"],eb:"승격 확정",big:"1",unit:"<b class=\"u2\">년</b> 만의 복귀",h:"다시 K리그1로, 축하해요!",p:"플레이오프에서 서울E를 2-0으로 꺾고 승격을 확정했어요. 세라핌과 고재현이 1골 1도움씩 올렸어요. 다음 시즌 K리그1에서 다시 만나요!",note:"12월 5일 플레이오프",chip:"실제 기록"},
-   {teams:["서울E"],eb:"2026 시즌을 마치며",big:"",h:"한 걸음이 모자랐지만, 멋진 시즌이었어요",p:"승격까지 딱 한 걸음이 모자랐어요. 그래도 정규 3위부터 승강 플레이오프까지, 시즌 마지막 날까지 응원은 멈추지 않았어요. 이 아쉬움은 다음 시즌의 힘으로 남겨 둘게요. 다시 같이 올라가요.",note:"2026 K리그2 3위 · 승강 플레이오프 합계 2-3",chip:"실제 기록"},
-
-   {teams:["수원", "충북청주", "수원FC", "서울E", "화성"],race:true,eb:"득점왕",h:{"수원": "루이스, 17골로 득점왕!", "충북청주": "가르시아, 15골로 득점 공동 2위", "수원FC": "프리조, 15골로 득점 공동 2위", "서울E": "에울레르, 14골로 득점 4위", "화성": "플라나, 12골로 득점 공동 5위"},
+   {teams:["수원"],eb:"축하해요 · 2026 K리그2 챔피언",big:"21",unit:"승으로 우승",h:"K리그2 우승",p:"21승 7무 4패, 승점 70으로 정상에 올랐어요. 11월 8일 승격을 먼저 확정하고, 11월 21일 우승까지 차지했어요. 3년 만에 돌아가는 K리그1, 다음 시즌에 만나요!",note:"2026 K리그2 최종",chip:"실제 기록"},
+   {teams:["수원"],race:true,eb:"축하해요 · K리그2 득점왕",h:{"수원": "루이스, 17골로 득점왕!"},
     rows:[["루이스", "수원", 17, "수원"], ["가르시아", "충북청주", 15, "충북청주"], ["프리조", "수원FC", 15, "수원FC"], ["에울레르", "서울E", 14, "서울E"], ["박재용", "서울E", 12, "서울E"], ["플라나", "화성", 12, "화성"]],
     note:"정규 라운드 기준",chip:"실제 기록"},
-   {teams:["수원","수원FC","대구","화성","부산"],race:true,eb:"승격 레이스 최종",h:{"수원":"우승! 다음 시즌은 K리그1에서","수원FC":"2위! 수원과 함께 1부로","대구":"4위, 플레이오프 승리로 1부 복귀!","화성":"5위, 마지막까지 싸운 시즌","부산":"6위, 마지막까지 싸운 시즌"},
+   {teams:["수원FC"],eb:"축하해요 · 승격 확정",big:"K리그1",unit:"",h:"다음 시즌은 1부에서",p:"다음 시즌은 K리그1 무대에서 만나요. 한 시즌 내내 함께 버틴 응원이 만든 승격이에요.",note:"2026 K리그2 최종",chip:"실제 기록"},
+   {teams:["대구"],eb:"축하해요 · 승격 확정",big:"1",unit:"<b class=\"u2\">년</b> 만의 복귀",h:"다시 K리그1로",p:"플레이오프에서 서울E를 2-0으로 꺾고 승격을 확정했어요. 세라핌과 고재현이 1골 1도움씩 올렸어요. 다음 시즌 K리그1에서 다시 만나요!",note:"12월 5일 플레이오프",chip:"실제 기록"},
+   {teams:["서울E"],eb:"축하해요 · K리그2 MVP",big:"2",unit:"년 연속 베스트11",h:"에울레르, K리그2 MVP",p:"감독과 주장들의 표를 가장 많이 받아 K리그2 MVP에 올랐어요.",note:"2026 K리그 대상 시상식",chip:"실제 기록"},
+   {teams:["서울E"],eb:"2026 시즌을 마치며",big:"",h:"한 걸음이 모자랐지만, 멋진 시즌이었어요",p:"승격까지 딱 한 걸음이 모자랐어요. 그래도 정규 3위부터 승강 플레이오프까지, 시즌 마지막 날까지 응원은 멈추지 않았어요. 이 아쉬움은 다음 시즌의 힘으로 남겨 둘게요. 다시 같이 올라가요.",note:"2026 K리그2 3위 · 승강 플레이오프 합계 2-3",chip:"실제 기록"},
+
+   {teams:["수원","수원FC","대구"],race:true,eb:"승격 레이스 최종",h:{"수원":"우승! 다음 시즌은 K리그1에서","수원FC":"2위! 수원과 함께 1부로","대구":"4위, 플레이오프 승리로 1부 복귀!"},
     rows:[["수원","21승 7무 4패",70,"수원"],["수원FC","18승 10무 4패",64,"수원FC"],["서울E","18승 7무 7패",61,"서울E"],["대구","17승 9무 6패",60,"대구"],["화성","14승 9무 9패",51,"화성"],["부산","14승 8무 10패",50,"부산"]],
-    note:"정규 34라운드 최종 순위. 3~6위는 플레이오프로 승격 한 자리를 더 다퉈요. 준플레이오프는 두 경기 모두 1-1로 끝나 서울E·대구가 올라갔고, 플레이오프에서 대구가 서울E를 2-0으로 꺾었어요.",chip:"실제 기록"},
-   {teams:["수원"],eb:"개막전",big:"24,071",unit:"명",h:"K리그2 역대 최다 관중",p:"이정효 감독 체제로 맞은 홈 개막전에 모인 관중이에요. K리그2 단일 경기 최다 관중 기록을 새로 썼어요.",note:"2026 개막 라운드",chip:"실제 기록"},
-   {teams:["서울E"],eb:"10월 18일",big:"6–2",h:"김해전 대승",p:"선제골을 내주고도 여섯 골을 몰아치며 승격 경쟁에서 수원FC와 승점을 맞췄어요.",note:"29라운드",chip:"실제 기록"}]}
+    note:"정규 34라운드 최종 순위. 3~6위는 플레이오프로 승격 한 자리를 더 다퉈요. 준플레이오프는 두 경기 모두 1-1로 끝나 서울E·대구가 올라갔고, 플레이오프에서 대구가 서울E를 2-0으로 꺾었어요.",chip:"실제 기록"},]}
 };
 
 /* ================= 실제 경기 결과 (K리그 공식 기록, K리그1 11월 29일·K리그2 12월 2일 경기까지) ================= */
@@ -2235,6 +2233,8 @@ async function makeShareImage(kind){const S=shareData,cs=getComputedStyle(docume
   const fit=(t,font,max)=>{x.font=font;let s=t;while(x.measureText(s).width>max&&s.length>1)s=s.slice(0,-1);return s===t?s:s.slice(0,-1)+"…"};
   const wrap=(t,font,max)=>{x.font=font;const out=[];let line="";for(const w of String(t).split(/(\s+)/)){const tr=line+w;if(x.measureText(tr.trim()).width>max&&line.trim()){out.push(line.trim());line=w.trimStart()}else line=tr}if(line.trim())out.push(line.trim());return out};
   const txt=(t,font,X,Y,c)=>{x.font=font;x.fillStyle=c||fg;x.fillText(t,X,Y)};
+  /* 2026-12-13 DS: 긴 이름이 '…'로 잘리던 것 — 먼저 글자 크기를 줄여(최소 72%) 맞추고, 그래도 길 때만 자름. [글자, 글꼴]을 돌려줌 */
+  const ft=(t,font,max)=>{x.font=font;const w=x.measureText(t).width;let f=font;if(w>max){const m=font.match(/(\d+)px/);if(m){const px=Math.max(Math.round(+m[1]*.72),Math.floor(+m[1]*max/w));f=font.replace(/\d+px/,px+"px")}}return[fit(t,f,max),f]};
   x.fillStyle=bg;x.fillRect(0,0,W,H);
   const g=x.createRadialGradient(W*.9,H*.08,0,W*.9,H*.08,W*.9);g.addColorStop(0,"rgba(255,255,255,.16)");g.addColorStop(1,"rgba(255,255,255,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
   const g2=x.createRadialGradient(W*.05,H*.95,0,W*.05,H*.95,W);g2.addColorStop(0,"rgba(0,0,0,.28)");g2.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g2;x.fillRect(0,0,W,H);
@@ -2261,7 +2261,7 @@ async function makeShareImage(kind){const S=shareData,cs=getComputedStyle(docume
     x.fillStyle=bg;[[tw-sw,0],[tw-sw,th]].forEach(([cx2,cy2])=>{x.beginPath();x.arc(cx2,cy2,22,0,Math.PI*2);x.fill()});
     x.strokeStyle=bg;x.lineWidth=4;x.setLineDash([14,12]);x.beginPath();x.moveTo(tw-sw,30);x.lineTo(tw-sw,th-30);x.stroke();x.setLineDash([]);
     txt(`${fmtFull(G.date)} · ${rlab(G)} · ${G.home?"홈":"원정"}`,`500 32px ${MONO}`,50,80,bg);
-    txt(fit(`${team} vs ${G.opp}`,`88px ${DSP}`,tw-sw-90),`88px ${DSP}`,50,190,bg);
+    txt(...ft(`${team} vs ${G.opp}`,`88px ${DSP}`,tw-sw-90),50,190,bg);
     let sx=50;x.lineWidth=3;G.tags.slice(0,3).forEach(tg=>{x.font=`700 34px ${BODY}`;const w=x.measureText(tg.t).width+36;if(sx+w>tw-sw-30)return;
       x.save();x.translate(sx,250);x.rotate(-3*Math.PI/180);x.strokeStyle=bg;x.beginPath();x.roundRect(0,0,w,60,12);x.stroke();txt(tg.t,`700 34px ${BODY}`,18,42,bg);x.restore();sx+=w+18});
     const sc=`${G.gf}–${G.ga}`;x.font=`120px ${DSP}`;const scw=x.measureText(sc).width;txt(sc,`120px ${DSP}`,tw-sw/2-scw/2,215,bg);
@@ -2275,21 +2275,23 @@ async function makeShareImage(kind){const S=shareData,cs=getComputedStyle(docume
     for(let i=0;i<260;i++){const px=rnd()*W,py=rnd()*H,ww=14+rnd()*16,hh=26+rnd()*20;if((py>190&&py<1640&&px>50&&px<W-50)||(py>95&&py<180&&px<W*.85)||(py>H-160&&py<H-70&&px<620))continue;x.save();x.translate(px,py);x.rotate(rnd()*Math.PI);x.globalAlpha=.85;x.fillStyle=cols[i%cols.length];x.fillRect(-ww/2,-hh/2,ww,hh);x.restore()}
     x.globalAlpha=1;txt(q(".eyebrow").trim(),`700 52px ${BODY}`,L,460,hi);
     const big=q(".big").trim(),unit=q(".unit").trim();let y=860;
-    if(big){txt(big,`360px ${DSP}`,L-10,y,hi);x.font=`360px ${DSP}`;const bw=x.measureText(big).width;wrap(unit,`96px ${DSP}`,M-bw-30).slice(0,2).forEach((l,i)=>txt(l,`96px ${DSP}`,L+bw+20,y-(1-i)*0-(i?0:0)+i*104));y+=150}
+    if(big){/* 2026-12-13 DS: 'K리그1'처럼 긴 글자는 카드 밖으로 넘쳐서, 폭에 맞춰 줄임(숫자 한두 자리는 그대로 360px) */
+      x.font=`360px ${DSP}`;const room=unit?M*.5:M;const fs=Math.min(/^[\d–\-,. ]+$/.test(big)?360:220,Math.floor(360*room/x.measureText(big).width));
+      txt(big,`${fs}px ${DSP}`,L-10,y,hi);x.font=`${fs}px ${DSP}`;const bw=x.measureText(big).width;wrap(unit,`96px ${DSP}`,M-bw-30).slice(0,2).forEach((l,i)=>txt(l,`96px ${DSP}`,L+bw+20,y+i*104));y+=150}
     wrap(q("h2").trim(),`120px ${DSP}`,M).slice(0,3).forEach(l=>{txt(l,`120px ${DSP}`,L,y);y+=132});y+=30;
     wrap(q(".txt>p:not(.note)").trim(),`700 46px ${BODY}`,M).slice(0,5).forEach(l=>{txt(l,`700 46px ${BODY}`,L,y);y+=68})}
   if(kind==="scorer"){txt("당신 앞에서 골을 넣은 선수",`700 52px ${BODY}`,L,420,hi);let y=620;S.PS.sc.slice(0,5).forEach((p,i)=>{const big=i===0,f=big?`130px ${DSP}`:`84px ${DSP}`;
-    txt(String(i+1),`500 40px ${MONO}`,L,y);txt(fit(p.n,f,M-330),f,L+80,y,big?hi:fg);x.font=f;const gt=`${p.g}골`;txt(gt,f,W-L-x.measureText(gt).width,y,big?hi:fg);
+    txt(String(i+1),`500 40px ${MONO}`,L,y);txt(...ft(p.n,f,M-330),L+80,y,big?hi:fg);x.font=f;const gt=`${p.g}골`;txt(gt,f,W-L-x.measureText(gt).width,y,big?hi:fg);
     x.globalAlpha=.3;x.fillStyle=fg;x.fillRect(L,y+40,M,3);x.globalAlpha=1;y+=big?210:160})}
   if(kind==="mvp"){txt("직관 MVP",`700 52px ${BODY}`,L,420,hi);txt("당신이 본 날의 주인공들",`92px ${DSP}`,L,540);let y=680;
     const box=(h)=>{x.fillStyle="rgba(255,255,255,.08)";x.beginPath();x.roundRect(L,y,M,h,40);x.fill()};
-    if(S.RS.best){box(250);txt("평점 1위",`700 46px ${BODY}`,L+50,y+82,hi);x.textAlign="right";txt(`직관 ${S.RS.best.at.length}경기 평균`,`700 36px ${BODY}`,L+M-50,y+80);const sc=S.RS.best.aA.toFixed(1);x.font=`150px ${DSP}`;const sw=x.measureText(sc).width;txt(sc,`150px ${DSP}`,L+M-50,y+212,hi);x.textAlign="left";txt(fit(S.RS.best.n,`110px ${DSP}`,M-150-sw),`110px ${DSP}`,L+50,y+204);y+=290}
+    if(S.RS.best){box(250);txt("평점 1위",`700 46px ${BODY}`,L+50,y+82,hi);x.textAlign="right";txt(`직관 ${S.RS.best.at.length}경기 평균`,`700 36px ${BODY}`,L+M-50,y+80);const sc=S.RS.best.aA.toFixed(1);x.font=`150px ${DSP}`;const sw=x.measureText(sc).width;txt(sc,`150px ${DSP}`,L+M-50,y+212,hi);x.textAlign="left";txt(...ft(S.RS.best.n,`110px ${DSP}`,M-150-sw),L+50,y+204);y+=290}
     if(S.RS.lucks&&S.RS.lucks.length){const ls=S.RS.lucks,G=ls[0].goal,h=140+ls.length*115;box(h);txt("평소보다 잘했어요",`700 46px ${BODY}`,L+50,y+90,hi);
       /* 순위 · 이름(왼쪽) · 평점(팀 색, 조금 작게) · +차이(흰 글자로 강조, 오른쪽 끝) */
       const RX=L+M-50,dv=ls.map(o=>{const d=G?Math.round((o.gA-o.gO)*100)/100:Math.round(o.aA*10)/10-Math.round(o.oA*10)/10;return`+${G?d:d.toFixed(1)}`});
       x.font=`700 50px ${BODY}`;const dw=Math.max(...dv.map(t=>x.measureText(t).width)),sx=RX-dw-26;
       ls.forEach((o,i)=>{const yy=y+210+i*115,sv=G?o.ga+"골":o.aA.toFixed(1);x.font=`80px ${DSP}`;const svw=x.measureText(sv).width;
-        txt(String(i+1),`500 40px ${MONO}`,L+50,yy-8);txt(fit(o.n,`84px ${DSP}`,sx-svw-36-(L+110)),`84px ${DSP}`,L+110,yy);
+        txt(String(i+1),`500 40px ${MONO}`,L+50,yy-8);txt(...ft(o.n,`84px ${DSP}`,sx-svw-36-(L+110)),L+110,yy);
         x.textAlign="right";txt(sv,`80px ${DSP}`,sx,yy,hi);txt(dv[i],`700 50px ${BODY}`,RX,yy-4);x.textAlign="left"});
       x.globalAlpha=.55;txt(G?"직관 골 · 다른 경기 대비 경기당 골 차이":"직관 평균 · 다른 경기 대비 차이",`500 32px ${BODY}`,L+12,y+h+56);x.globalAlpha=1}}
   if(kind==="card"){const F=S.FC,fc="#f6f3ec",on="#141414",tcol=teamAccent(fc,on);txt("나의 2026 선수 카드",`700 52px ${BODY}`,L,360,hi);
@@ -2408,7 +2410,7 @@ function celebrate(cards){const T=D.T[team],cols=[...new Set([...T.hv,"#ffd34d",
 /* 카드 구도 지정: 머리말로 카드 종류를 찾아 lay-* 클래스 부여 */
 function layDecorate(cards){const plan={"당신은":"vis-first poster","함께 있던":"poster","나의 경기장":"vis-first poster","득점왕":"top"};
   cards.forEach(c=>{const eb=(c.querySelector(".eyebrow")||{}).textContent||"";const k=Object.keys(plan).find(k=>eb.includes(k));const v=k?plan[k]:(c.querySelector("h1")?"poster":null);if(v)v.split(" ").forEach(x=>c.classList.add("lay-"+x))})}
-function polishText(cards){layDecorate(cards);celebrate(cards);const SRC=/기준|공식|까지(의|$)|직선거리|밝게 표시된|라운드$|플레이오프$|1·2차전|최종$|최종 순위|개막 라운드/;
+function polishText(cards){layDecorate(cards);celebrate(cards);const SRC=/기준|공식|까지(의|$)|직선거리|밝게 표시된|라운드$|플레이오프$|1·2차전|최종$|최종 순위|개막 라운드|시상식$/;
   cards.forEach(c=>{c.querySelectorAll(".note").forEach(n=>{if(SRC.test(n.textContent.trim())){n.classList.add("src");n.classList.remove("rise");c.appendChild(n)}});
     c.querySelectorAll("p:not(.src)").forEach(p=>{if(p.closest(".tile,.fcard,.qopts"))return;p.innerHTML=p.innerHTML.replace(/([.!?])\s+(?=[^\s<])/g,"$1<br>")})})}
 function startStory(){
