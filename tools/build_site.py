@@ -5,6 +5,9 @@ os.makedirs(P('build'),exist_ok=True)
 """리빌 버전(kleague-wrapped-reveal.html)을 배포용 site/index.html로 변환."""
 import re,sys
 SITE_URL=sys.argv[1] if len(sys.argv)>1 else "https://kleague-recap-2026.dosogoso.workers.dev"
+# 방문 통계. 비워 두면 해당 스크립트와 안내 문구를 넣지 않아요.
+GOATCOUNTER_CODE=""   # goatcounter.com 사이트 코드 (예: "jikgwan2026" → jikgwan2026.goatcounter.com)
+CF_BEACON_TOKEN=""    # Cloudflare Web Analytics 스니펫의 data-cf-beacon token 값
 src=open(P('build','reveal.html'),encoding='utf-8').read()
 src=re.sub(r'^<title>.*?</title>\n','',src,count=1)
 src=src.replace('<meta name="claude:viewport-fit-sides" content="cover">\n','',1)
@@ -62,5 +65,42 @@ head=f'''<!DOCTYPE html>
 n=src.count('`2026-직관결산-${team}-${SHN[o.k]}.png`')
 assert n>=3,n
 src=src.replace('`2026-직관결산-${team}-${SHN[o.k]}.png`','`jikgwan-2026-${(D.T[team].en||"team").toLowerCase().replace(/[^a-z0-9]+/g,"-")}-${o.k}.png`')
-open(P('public','index.html'),'w',encoding='utf-8').write(head+src+'\n</body>\n</html>\n')
+# ---- 방문 통계 (GOATCOUNTER_CODE / CF_BEACON_TOKEN이 있을 때만) ----
+ANALYTICS_JS=r'''<script>
+/* 이용 기록: GoatCounter 이벤트. 쿠키 없이 횟수만 센다. */
+(()=>{const q=[];let n=0;
+  const send=(path,title)=>{const g=window.goatcounter;if(g&&g.count){g.count({path,title:title||path,event:true});return true}return false};
+  const ev=(path,title)=>{if(!send(path,title)){q.push([path,title]);if(n++<1)setTimeout(flush,1500)}};
+  const flush=()=>{while(q.length&&send(...q[0]))q.shift();if(q.length&&n++<10)setTimeout(flush,1500)};
+  window.trackEvent=ev;
+  /* 바로가기 링크(?team=, #팀)로 들어온 경우 */
+  try{const s=new URLSearchParams(location.search).get("team")||decodeURIComponent(location.hash.slice(1));
+    if(s){const k=(typeof team==="string"&&team)||s.trim();ev("entry/team/"+k,"바로가기 유입: "+k)}}catch(e){}
+  /* 팀 선택 */
+  document.addEventListener("click",e=>{const b=e.target.closest("#teams button");if(b)ev("team/"+b.dataset.k,"팀 선택: "+b.dataset.k)},true);
+  /* 결산 시작 / 마지막 카드 도착 (한 번 볼 때마다 한 번씩) */
+  let ended=false;
+  const s0=window.startStory;window.startStory=function(){ended=false;ev("story/start","결산 시작");return s0.apply(this,arguments)};
+  const g0=window.go;window.go=function(){const r=g0.apply(this,arguments);
+    try{if(!ended&&cards.length&&idx===cards.length-1){ended=true;ev("story/end","마지막 카드 도착")}}catch(e){}return r};
+  /* 저장·공유 버튼 */
+  const B={saveimg:["share/save-one","이미지 저장"],saveall:["share/save-all","전체 저장"],shareimg:["share/share","공유하기"],copy:["share/copy","요약 복사"]};
+  document.addEventListener("click",e=>{const b=e.target.closest("button[id]");if(b&&B[b.id])ev(...B[b.id])},true);
+})();
+</script>'''
+if GOATCOUNTER_CODE or CF_BEACON_TOKEN:
+    a='경기 기록 출처: K리그 공식 홈페이지(kleague.com)</p>'
+    assert a in src
+    src=src.replace(a,'경기 기록 출처: K리그 공식 홈페이지(kleague.com)<br>익명 방문 통계를 수집해요</p>',1)
+    tail=''
+    if GOATCOUNTER_CODE:
+        assert re.fullmatch(r'[a-z0-9-]+',GOATCOUNTER_CODE),GOATCOUNTER_CODE
+        for fn in ('function startStory(','function go(','id="teams"','id="saveimg"','id="saveall"','id="copy"'):
+            assert fn in src,fn
+        tail+=ANALYTICS_JS+f'\n<script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n'
+    if CF_BEACON_TOKEN:
+        assert re.fullmatch(r'[0-9a-f]{32}',CF_BEACON_TOKEN),CF_BEACON_TOKEN
+        tail+=f'''<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{{"token": "{CF_BEACON_TOKEN}"}}'></script>\n'''
+    src=src+'\n'+tail
+open(P('public','index.html'),'w',encoding='utf-8',newline='\n').write(head+src+'\n</body>\n</html>\n')
 print('ok',len(head+src))
