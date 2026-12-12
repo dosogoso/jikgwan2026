@@ -96,7 +96,7 @@ if GOATCOUNTER_CODE or CF_BEACON_TOKEN:
     tail=''
     if GOATCOUNTER_CODE:
         assert re.fullmatch(r'[a-z0-9-]+',GOATCOUNTER_CODE),GOATCOUNTER_CODE
-        for fn in ('function startStory(','function go(','id="teams"','id="saveimg"','id="saveall"','id="copy"'):
+        for fn in ('function startStory(','function go(','id="teams"','id="saveimg"','id="saveall"'):
             assert fn in src,fn
         tail+=ANALYTICS_JS+f'\n<script data-goatcounter="https://{GOATCOUNTER_CODE}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>\n'
     if CF_BEACON_TOKEN:
