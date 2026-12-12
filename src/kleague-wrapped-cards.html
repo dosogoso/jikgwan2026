@@ -2014,7 +2014,7 @@ function fanTitle({t,n,mine,played,all,me,homeN,awayN,goals,conceded,dist}){
   const hr=n?homeN/n:0,ar=n?awayN/n:0,cov=played.length?n/played.length:0,gpg=n?(goals+conceded)/n:0,f1=x=>x.toFixed(1);
   const ppgEv=`직관 경기 평균 승점 ${f1(mePPG)} · 시즌 평균 ${f1(teamPPG)}`;
   const TY=[
-    {k:"twelve",h:"12번째 선수",d:"경기장에 오는 게 일상이었죠. 선수들 다음으로 이 팀과 가장 많이 뛴 사람이에요.",ev:`${played.length}경기 중 ${n}경기를 함께했어요`,s:(cov-.35)/.4},
+    {k:"twelve",h:"12번째 선수",d:"경기장에 오는 게 일상이었죠. 선수들 다음으로 이 팀과 가장 많이 뛴 사람이에요.",ev:`${played.length}경기 중 ${n}경기를 함께했어요`,s:(cov-.5)/.25},
     {k:"win",h:"승리 요정",d:"당신이 오면 이겼어요. 다음 시즌에도 꼭 와 주세요!",ev:ppgEv,s:n>=3?(mePPG-teamPPG-.5)/.5:-9},
     {k:"loyal",h:"의리의 동반자",d:"이기는 날보다 힘든 날이 많았는데도, 끝까지 자리를 지켰어요. 이런 게 진짜 팬이죠.",ev:ppgEv,s:n>=3&&me.l>me.w?(teamPPG-mePPG-.5)/.5:-9},
     {k:"away",h:"원정 개척자",d:"홈보다 원정석이 더 익숙한 팬. 원정길 어디에도 당신의 목소리가 있었어요.",ev:`원정 ${awayN}경기 · 왕복 ${dist.toLocaleString()}km`,s:awayN?Math.max((ar-.6)/.4,Math.min((awayN-5)/10,.8)):-9},
