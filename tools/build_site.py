@@ -18,9 +18,13 @@ async function saveBlob(b,name){if(INAPP)return"fallback";
   try{const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return"ok"}catch(e){return"fail"}}
 function canShareFiles(){try{return !!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(["x"],{type:"image/png"})],"x.png",{type:"image/png"})]}))}catch(e){return false}}
 async function shareImage(){const toast=$("toast");if(!SHB.length)await buildShares();const o=SHB[shIdx()];if(!o)return;
-  try{await navigator.share({files:[new File([o.b],`2026-직관결산-${team}-${SHN[o.k]}.png`,{type:"image/png"})],title:"나의 2026 직관 결산"});toast.textContent=""}catch(e){if(e&&e.name!=="AbortError")toast.textContent="공유하지 못했어요. 저장 후 올려 주세요."}}
+  const fl=[new File([o.b],`2026-직관결산-${team}-${SHN[o.k]}.png`,{type:"image/png"})];
+  /* 이미지와 함께 사이트 주소를 글로 넘김. 글을 받는 앱(카톡·메시지 등)은 붙이고, 인스타 스토리처럼 이미지만 받는 앱은 무시함. ref=share로 공유 유입을 구분 */
+  let d={files:fl,title:"나의 2026 직관 결산",text:"나의 2026 K리그 직관 결산 카드\n내 결산도 만들어 보기: __SHARE_URL__"};
+  try{if(navigator.canShare&&!navigator.canShare(d))d={files:fl,title:d.title}}catch(e){d={files:fl,title:d.title}}
+  try{await navigator.share(d);toast.textContent=""}catch(e){if(e&&e.name!=="AbortError")toast.textContent="공유하지 못했어요. 저장 후 올려 주세요."}}
 '''
-src=src.replace(old,new)
+src=src.replace(old,new.replace('__SHARE_URL__',SITE_URL+'/?ref=share'))
 # share button next to save buttons
 a='<button class="cta" id="saveimg" type="button">이 카드 저장</button>'
 assert a in src
