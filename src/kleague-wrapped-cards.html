@@ -493,6 +493,24 @@ body{background:var(--ink)}
 .card:has(.shr) .shnav{margin-bottom:22px}
 .card:has(.shr) .btns{gap:12px}
 .card:has(.shr) .btns.sm{margin-top:16px;gap:14px}
+/* 공유·저장 버튼: 조금 작게, 폭이 모자라면 줄바꿈 */
+.card:has(.shr) .btns{max-width:100%}
+.card:has(.shr) .btns:not(.sm){gap:8px}
+.card:has(.shr) .btns:not(.sm) .cta{font-size:15px;padding:12px 18px}
+/* 키가 낮은 PC 창: 미리보기를 줄여 상단 바와 띄움 */
+@media (min-width:700px) and (max-height:860px){
+  .storymode .card:has(.shr){justify-content:safe center}
+  .storymode .shr figure{flex-basis:min(200px,max(90px,calc((100vh - 500px)*9/16)))}
+  .storymode .shr{padding-inline:calc(50% - min(100px,max(45px,calc((100vh - 500px)*9/32))))}
+}
+/* 키가 낮은 폰: 미리보기 카드와 간격을 줄여 상단 바와 겹치지 않게 */
+@media (max-width:699px) and (max-height:760px){
+  .card:has(.shr){justify-content:safe center}
+  .card:has(.shr) .shr figure{flex-basis:min(46cqw,230px,max(90px,calc((100svh - 440px)*9/16)))}
+  .card:has(.shr) .shr{margin:8px 0 10px}
+  .card:has(.shr) .shnav{margin-bottom:12px}
+  .card:has(.shr) .btns.sm{margin-top:10px}
+}
 /* ===== 카드 구도: 대부분 가운데, 일부만 포스터형(그림 가운데 + 글 아래 왼쪽)·상단형 ===== */
 .card.lay-poster,.card.lay-top{align-items:flex-start!important;text-align:left!important}
 .card.lay-poster{justify-content:flex-end!important;padding-bottom:84px!important}
@@ -1959,7 +1977,7 @@ function buildCards(){
   C.push(card("team-dark",9000,`<div class="eyebrow rise">나의 2026 선수 카드</div><h2 class="rise">종합 ${FC.ovr}</h2><p class="rise">가장 높은 능력치는 <b>${FC.top.k} ${FC.top.v}</b>. ${josa(fairy.h,"이","가")} 된 이유가 숫자에 다 있어요.</p>`,
     fcardHTML(FC,t),{ask:"당신을 선수 카드로<br>만든다면?"}));
   shareData={t,n,me,fairy,goals,aud,dist,FC,PS,RS,bestG:best&&best.tags.length?best:null};
-  C.push(card("team-dark",0,`<div class="eyebrow rise">공유하기</div><h2 class="rise">마음에 드는 장면을<br>저장해 보세요</h2>
+  C.push(card("team-dark",0,`<h2 class="rise">마음에 드는 장면을<br>저장해 보세요</h2>
     <div class="interactive rise"><div class="shr" id="shr" aria-label="공유 카드 목록"></div><div class="shnav"><button type="button" class="shb" id="shPrev" aria-label="이전 카드">‹</button><span id="shPos">1 / 5</span><button type="button" class="shb" id="shNext" aria-label="다음 카드">›</button></div>
     <div class="btns"><button class="cta" id="saveimg" type="button">이 카드 저장</button><button class="cta ghost" id="saveall" type="button">전체 저장</button></div>
     <div class="btns sm"><button class="lnk" id="copy" type="button">요약 복사</button><button class="lnk" id="replay" type="button">다시 보기</button><button class="lnk" id="edit" type="button">경기 수정</button></div><div class="toast" id="toast" role="status"></div><p class="note">${ASOF[lg]}의 K리그 공식 기록으로 만들었어요.</p></div>`,"",{copy,share:true}));
@@ -2160,7 +2178,23 @@ async function makeShareImage(kind){const S=shareData,cs=getComputedStyle(docume
       txt(String(val),`86px ${DSP}`,bx+10,by,on);txt(k,`800 38px ${BODY}`,bx+28+vw,by-4,on)});
     x.font=`500 28px ${MONO}`;const ft=`2026 K LEAGUE · 직관 ${F.n}경기`,fw=x.measureText(ft).width;x.globalAlpha=.75;txt(ft,`500 28px ${MONO}`,cx+(cw-fw)/2,cy+1010,on);x.globalAlpha=1}
   x.fillStyle=fg;x.globalAlpha=.85;txt(`${team} 팬 · K LEAGUE 2026`,`500 30px ${MONO}`,L,H-110);x.globalAlpha=1;
-  return await new Promise(r=>cv.toBlob(r,"image/png"))}
+  /* 저장 카드 액자(광택 프레임): 어두운 바탕 + 팀색 빛 + 둥근 카드 + 그림자 + 안쪽 테두리 + 광택 + 아래 번호/이름 */
+  const fv=document.createElement("canvas");fv.width=W;fv.height=H;const f=fv.getContext("2d");
+  f.fillStyle="#121419";f.fillRect(0,0,W,H);
+  const glow=f.createRadialGradient(W/2,H*.3,0,W/2,H*.3,H*.62);glow.addColorStop(0,bg);glow.addColorStop(1,"rgba(18,20,25,0)");f.globalAlpha=.5;f.fillStyle=glow;f.fillRect(0,0,W,H);f.globalAlpha=1;
+  const cw=860,ch=Math.round(cw*H/W),ox=(W-cw)/2,oy=Math.round((H-ch)/2)-10,rr=46;
+  const rp=(X,Y,w,h,r)=>{f.beginPath();f.roundRect(X,Y,w,h,r)};
+  f.save();f.shadowColor="rgba(0,0,0,.6)";f.shadowBlur=80;f.shadowOffsetY=30;rp(ox,oy,cw,ch,rr);f.fillStyle=bg;f.fill();f.restore();
+  f.save();rp(ox,oy,cw,ch,rr);f.clip();f.drawImage(cv,ox,oy,cw,ch);
+  {const a=.6/cw,b=.4/ch,s2=1/(a*a+b*b),sh=f.createLinearGradient(ox,oy,ox+a*s2,oy+b*s2);
+   [[.14,0],[.23,.06],[.32,.24],[.41,.06],[.5,0]].forEach(([o,al])=>sh.addColorStop(o,`rgba(255,255,255,${al})`));f.fillStyle=sh;f.fillRect(ox,oy,cw,ch)}
+  f.restore();
+  f.strokeStyle="rgba(255,255,255,.9)";f.lineWidth=2;rp(ox+16,oy+16,cw-32,ch-32,32);f.stroke();
+  const KN={games:"올해 직관",title:"팬 타이틀",best:"올해의 직관",cele:"축하",scorer:"득점자",mvp:"직관 MVP",card:"선수 카드"};
+  const no=Math.max(1,shareKinds().indexOf(kind)+1);f.fillStyle="#c8cdd7";f.textBaseline="top";
+  f.font=`500 26px ${MONO}`;f.fillText(`No.${String(no).padStart(2,"0")} / 2026`,ox+6,oy+ch+34);
+  f.font=`700 26px ${BODY}`;const lb=`${S.t.en} · ${KN[kind]||""}`,lw=f.measureText(lb).width;f.fillText(lb,ox+cw-6-lw,oy+ch+32);
+  return await new Promise(r=>fv.toBlob(r,"image/png"))}
 let SHB=[];
 async function buildShares(){const el=$("shr");if(!el||el.dataset.built===team+shareData.n)return;el.dataset.built=team+shareData.n;SHB.forEach(o=>URL.revokeObjectURL(o.url));SHB=[];el.innerHTML="";
   for(const k of shareKinds()){let b;try{b=await makeShareImage(k)}catch(e){continue}const url=URL.createObjectURL(b);SHB.push({k,b,url});
