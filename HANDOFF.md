@@ -7,6 +7,7 @@
 - 로컬 폴더: `문서\ChatGPT\jikgwan2026` / 저장소: `dosogoso/jikgwan2026`(비공개)
 - Cloudflare **Workers Builds**로 배포(Pages 아님). `main`에 푸시하면 자동 배포. 설정은 `wrangler.jsonc`, Worker 이름 `kleague-recap-2026`. 자세한 내용은 README의 "Cloudflare 배포".
 - 링크 미리보기 주소(`og:url`, `og:image`)는 위 주소로 빌드돼 있음.
+- 방문 통계: GoatCounter(`kleague-recap-2026`) 켜짐. 이벤트 목록과 켜고 끄는 법은 README "방문 통계". Cloudflare Web Analytics는 토큰을 받으면 `CF_BEACON_TOKEN`에 넣고 다시 빌드.
 
 ## 프로젝트 요약
 - Spotify Wrapped 스타일의 "K리그 직관 결산 2026" 단일 HTML 사이트. 흐름: 팀 선택 → 직관 경기 선택 → 스토리 카드.

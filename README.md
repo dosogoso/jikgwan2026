@@ -53,6 +53,23 @@ RAW 한 줄 형식: `MMDD 라운드 홈 원정 홈골 원정골 관중 원정관
 
 `tools/build_site.py`의 기본 주소는 위 주소로 맞춰 두었어요. 주소가 바뀌면 `python3 tools/build_site.py https://새주소` 로 다시 빌드해요(링크 미리보기용 `og:url`, `og:image`).
 
+## 방문 통계
+
+`tools/build_site.py` 맨 위의 두 값으로 켜고 꺼요. 비워 두면 스크립트와 하단 "익명 방문 통계를 수집해요" 문구를 넣지 않아요.
+
+- `GOATCOUNTER_CODE = "kleague-recap-2026"` → 통계 화면 https://kleague-recap-2026.goatcounter.com (2026-12-12부터)
+- `CF_BEACON_TOKEN` → Cloudflare Web Analytics 토큰(아직 비어 있음)
+
+GoatCounter 이벤트(쿠키 없이 횟수만):
+
+| 이름 | 언제 |
+|---|---|
+| `entry/team/<팀>` | `?team=` 또는 `#팀` 바로가기로 들어옴 (영문·한글 링크를 한글 팀 이름으로 합침) |
+| `team/<팀>` | 팀 선택 |
+| `story/start` | "결산 보기" |
+| `story/end` | 마지막 카드 도착 (결산 한 번에 한 번) → 완주율 = end ÷ start |
+| `share/save-one`, `share/save-all`, `share/share`, `share/copy` | 이미지 저장, 전체 저장, 공유하기(휴대폰), 요약 복사 |
+
 ## 팀 바로가기 링크
 
 주소 뒤에 `?team=팀` 을 붙이면 그 팀의 경기 고르기 화면으로 바로 열려요. 한글 이름(`?team=대구`)도 되고, `#daegu`처럼 써도 돼요.
