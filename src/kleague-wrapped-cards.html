@@ -1958,7 +1958,7 @@ function buildCards(){
   const copy=`나의 ${D.L.name} 2026 · ${t.k}\n직관 ${n}경기 · ${me.w}승 ${me.d}무 ${me.l}패 (${fairy.h})\n현장에서 본 골 ${goals}골 · 원정 ${dist.toLocaleString()}km`+(best&&best.tags.length?`\n올해의 직관: ${fmtD(best.date)} ${best.opp}전 (${best.tags[0].t})`:"")+(PS.sc.length?`\n가장 많이 본 득점자: ${PS.sc[0].n} ${PS.sc[0].g}골`:"")+(PS.mo.length?` · 직관 MOM: ${PS.mo[0].n}`:"")+`\n나의 선수 카드: 종합 ${FC.ovr} (${FC.top.k} ${FC.top.v})\n(${ASOF[lg]} 기준)`;
   C.push(card("team-dark",9000,`<div class="eyebrow rise">나의 2026 선수 카드</div><h2 class="rise">종합 ${FC.ovr}</h2><p class="rise">가장 높은 능력치는 <b>${FC.top.k} ${FC.top.v}</b>. ${josa(fairy.h,"이","가")} 된 이유가 숫자에 다 있어요.</p>`,
     fcardHTML(FC,t),{ask:"당신을 선수 카드로<br>만든다면?"}));
-  shareData={t,n,me,fairy,goals,aud,dist,FC,PS,RS};
+  shareData={t,n,me,fairy,goals,aud,dist,FC,PS,RS,bestG:best&&best.tags.length?best:null};
   C.push(card("team-dark",0,`<div class="eyebrow rise">공유하기</div><h2 class="rise">마음에 드는 장면을<br>저장해 보세요</h2>
     <div class="interactive rise"><div class="shr" id="shr" aria-label="공유 카드 목록"></div><div class="shnav"><button type="button" class="shb" id="shPrev" aria-label="이전 카드">‹</button><span id="shPos">1 / 5</span><button type="button" class="shb" id="shNext" aria-label="다음 카드">›</button></div>
     <div class="btns"><button class="cta" id="saveimg" type="button">이 카드 저장</button><button class="cta ghost" id="saveall" type="button">전체 저장</button></div>
@@ -2078,8 +2078,8 @@ function bookTitle({t,n,mine,fairy,goals,conceded,dist,homeN,awayN,me}){
     case"away":return `원정길 ${dist.toLocaleString()}km`;
     case"home":return `${team}의 홈, ${homeN}번의 기억`;
     default:return `${goals+conceded}골의 함성`}}
-function shareKinds(){const S=shareData,k=["games","title"];if(typeof cards!=="undefined"&&cards.some(c=>c.classList.contains("cele")))k.push("cele");if(S.PS.sc.length)k.push("scorer");if(S.RS.best||S.RS.luck)k.push("mvp");k.push("card");return k}
-const SHN={games:"직관",title:"팬타이틀",cele:"축하",scorer:"득점자",mvp:"직관MVP",card:"선수카드"};
+function shareKinds(){const S=shareData,k=["games","title"];if(S.bestG)k.push("best");if(typeof cards!=="undefined"&&cards.some(c=>c.classList.contains("cele")))k.push("cele");if(S.PS.sc.length)k.push("scorer");if(S.RS.best||S.RS.luck)k.push("mvp");k.push("card");return k}
+const SHN={games:"직관",title:"팬타이틀",cele:"축하",scorer:"득점자",mvp:"직관MVP",card:"선수카드",best:"올해의직관"};
 async function makeShareImage(kind){const S=shareData,cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();
   const dark=kind==="title"||kind==="mvp",bg=dark?v("--t2"):v("--t1"),fg=dark?v("--t2on"):v("--ton"),W=1080,H=1920;
   /* 저장 카드 포인트색: 팀 고르기 화면의 팀 색(t.hv) — 맨 왼쪽 기본색 우선, 바탕과 같아 안 보일 때만 다음 색 */
@@ -2110,6 +2110,23 @@ async function makeShareImage(kind){const S=shareData,cs=getComputedStyle(docume
     txt(`현장에서 본 골 ${S.goals}골`,`700 48px ${BODY}`,L,1300);if(S.aud)txt(`함께 응원한 팬 ${S.aud.toLocaleString()}명`,`700 48px ${BODY}`,L,1380);if(S.dist)txt(`원정길 ${S.dist.toLocaleString()}km`,`700 48px ${BODY}`,L,1460)}
   if(kind==="title"){await typeImg(S.fairy.k,L-10,270,320,hi,fg,bg);txt("당신은",`700 56px ${BODY}`,L,700,hi);const ls=wrap(S.fairy.h,`190px ${DSP}`,M);ls.slice(0,3).forEach((l,i)=>txt(l,`190px ${DSP}`,L,910+i*200,hi));
     let y=910+Math.min(3,ls.length)*200+40;wrap(S.fairy.d,`700 50px ${BODY}`,M).slice(0,4).forEach(l=>{txt(l,`700 50px ${BODY}`,L,y);y+=74});}
+  if(kind==="best"){const G=S.bestG,st=G.home?S.t.st:D.T[G.opp].st;txt("올해의 직관",`700 52px ${BODY}`,L,420,hi);let y=560;
+    wrap(headline(G),`120px ${DSP}`,M).slice(0,2).forEach(l=>{txt(l,`120px ${DSP}`,L,y);y+=132});y+=20;
+    /* 티켓: 바탕과 반대색, 살짝 기울임 */
+    const tw=M,th=380,sw=250;x.save();x.translate(L+tw/2,y+th/2);x.rotate(-2*Math.PI/180);x.translate(-tw/2,-th/2);
+    x.fillStyle="rgba(0,0,0,.3)";x.beginPath();x.roundRect(10,18,tw,th,28);x.fill();
+    x.fillStyle=fg;x.beginPath();x.roundRect(0,0,tw,th,28);x.fill();
+    x.fillStyle=bg;[[tw-sw,0],[tw-sw,th]].forEach(([cx2,cy2])=>{x.beginPath();x.arc(cx2,cy2,22,0,Math.PI*2);x.fill()});
+    x.strokeStyle=bg;x.lineWidth=4;x.setLineDash([14,12]);x.beginPath();x.moveTo(tw-sw,30);x.lineTo(tw-sw,th-30);x.stroke();x.setLineDash([]);
+    txt(`${fmtFull(G.date)} · ${rlab(G)} · ${G.home?"홈":"원정"}`,`500 32px ${MONO}`,50,80,bg);
+    txt(fit(`${team} vs ${G.opp}`,`88px ${DSP}`,tw-sw-90),`88px ${DSP}`,50,190,bg);
+    let sx=50;x.lineWidth=3;G.tags.slice(0,3).forEach(tg=>{x.font=`700 34px ${BODY}`;const w=x.measureText(tg.t).width+36;if(sx+w>tw-sw-30)return;
+      x.save();x.translate(sx,250);x.rotate(-3*Math.PI/180);x.strokeStyle=bg;x.beginPath();x.roundRect(0,0,w,60,12);x.stroke();txt(tg.t,`700 34px ${BODY}`,18,42,bg);x.restore();sx+=w+18});
+    const sc=`${G.gf}–${G.ga}`;x.font=`120px ${DSP}`;const scw=x.measureText(sc).width;txt(sc,`120px ${DSP}`,tw-sw/2-scw/2,215,bg);
+    const rs={W:"승",D:"무",L:"패"}[G.res];x.font=`700 52px ${BODY}`;const rw=x.measureText(rs).width;txt(rs,`700 52px ${BODY}`,tw-sw/2-rw/2,300,bg);
+    x.restore();y+=th+120;
+    wrap(comment(G),`700 46px ${BODY}`,M).slice(0,5).forEach(l=>{txt(l,`700 46px ${BODY}`,L,y);y+=68});y+=24;
+    x.globalAlpha=.8;[`${st}`,gameLine(G)].filter(Boolean).forEach(l=>{wrap(l,`700 36px ${BODY}`,M).slice(0,2).forEach(m=>{txt(m,`700 36px ${BODY}`,L,y);y+=54})});x.globalAlpha=1}
   if(kind==="cele"){const c=cards.find(c=>c.classList.contains("cele")),q=s=>{const e=c.querySelector(s);if(!e)return"";const d=document.createElement("div");d.innerHTML=e.innerHTML.replace(/<br\s*\/?>/gi," ");return d.textContent.replace(/\s+/g," ")};
     /* 꽃가루 */
     const cols=[hi,fg,...S.t.hv];let sd=7;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
