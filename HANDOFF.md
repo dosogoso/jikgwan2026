@@ -2,6 +2,12 @@
 
 다른 대화에서 이어 작업할 때 Claude에게 이 파일과 README.md를 먼저 읽게 하세요.
 
+## 배포 현황 (2026-12-12 추가)
+- 사이트: https://kleague-recap-2026.dosogoso.workers.dev
+- 로컬 폴더: `문서\ChatGPT\jikgwan2026` / 저장소: `dosogoso/jikgwan2026`(비공개)
+- Cloudflare **Workers Builds**로 배포(Pages 아님). `main`에 푸시하면 자동 배포. 설정은 `wrangler.jsonc`, Worker 이름 `kleague-recap-2026`. 자세한 내용은 README의 "Cloudflare 배포".
+- 링크 미리보기 주소(`og:url`, `og:image`)는 위 주소로 빌드돼 있음.
+
 ## 프로젝트 요약
 - Spotify Wrapped 스타일의 "K리그 직관 결산 2026" 단일 HTML 사이트. 흐름: 팀 선택 → 직관 경기 선택 → 스토리 카드.
 - 대화는 항상 한국어. 시각 결과물은 직접 렌더링해 확인한 뒤 보여줄 것. "알아서"라고 하면 스스로 판단.
@@ -47,8 +53,8 @@
    - K1 RAW `1212 40 광주 서울E` / K2 RAW `1212 38 광주 서울E` 두 줄 모두 채우기, REC_RAW 양쪽 추가
    - 결과에 맞춰 광주·서울E 승강PO 카드(facts) 문구, 잔류/승격 축하 카드, SEASON_EVENTS 정리
    - 연장·승부차기 가능성 있음 → 합산 결과 문구 처리 필요
-2. 배포 전: 하단에 "비공식 팬 제작 · 출처: 한국프로축구연맹" 문구 추가
-3. GitHub 저장소는 비공개 권장, Cloudflare Pages 출력 디렉터리 `public`
+2. 출처 문구 확인: 팀 선택 화면 아래에 이미 "비공식 팬 프로젝트 · 경기 기록 출처: K리그 공식 홈페이지(kleague.com)"가 들어가 있음(`tools/build_site.py`가 넣음). 원래 메모의 "비공식 팬 제작 · 출처: 한국프로축구연맹"과 문구가 다름 — 어느 쪽으로 할지 DS 결정 필요.
+3. ~~GitHub 저장소는 비공개 권장, Cloudflare Pages 출력 디렉터리 `public`~~ → 2026-12-12 완료. 비공개 저장소 + Cloudflare Workers Builds로 배포함(위 "배포 현황").
 
 ## 기록 수집 팁 (Claude in Chrome 사용 시)
 - 일정: kleague.com POST `/getScheduleList.do`

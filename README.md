@@ -2,11 +2,16 @@
 
 팀을 고르고 올해 다녀온 경기를 고르면, 스토리 카드로 1년 직관을 결산해 주는 정적 사이트예요.
 
+- 사이트: https://kleague-recap-2026.dosogoso.workers.dev
+- 저장소: `dosogoso/jikgwan2026` (비공개)
+- 배포: Cloudflare Workers Builds. `main`에 푸시하면 자동 배포돼요.
+
 ## 폴더 구성
 
 | 경로 | 역할 |
 |---|---|
-| `public/` | **배포되는 폴더** (Cloudflare Pages 출력 디렉터리) |
+| `public/` | **배포되는 폴더** (`wrangler.jsonc`의 `assets.directory`) |
+| `wrangler.jsonc` | Cloudflare Workers 배포 설정. `name`은 Cloudflare의 Worker 이름(`kleague-recap-2026`)과 같아야 해요 |
 | `src/kleague-wrapped-cards.html` | **원본**. 카드 내용·문구·데이터(RAW, REC_N, REC_RAW, ASOF, LEAGUES)는 전부 여기서 고쳐요 |
 | `tools/build_reveal.py` | 원본 → `build/reveal.html` (리빌 디자인: 오로라 배경, 테마 색 등 입힘) |
 | `tools/build_site.py` | `build/reveal.html` → `public/index.html` (메타·OG 태그, 저장/공유 버튼 등) |
@@ -23,7 +28,9 @@ python3 tools/build_reveal.py
 python3 tools/build_site.py
 ```
 
-`public/index.html`이 새로 만들어지면 커밋·푸시 → Cloudflare Pages가 자동 배포.
+Windows에서는 `python3` 대신 `python`을 써요. Windows의 파이썬은 줄바꿈을 CRLF로 저장해서, 그대로 커밋하면 파일 전체가 바뀐 것처럼 보여요. 커밋 전에 `public/index.html`의 줄바꿈을 LF로 바꿔요(Git Bash: `sed -i 's/\r$//' public/index.html`).
+
+`public/index.html`이 새로 만들어지면 커밋·푸시 → Cloudflare Workers Builds가 자동 배포.
 
 ## 기록 업데이트
 
@@ -35,13 +42,16 @@ python3 tools/build_site.py
 
 RAW 한 줄 형식: `MMDD 라운드 홈 원정 홈골 원정골 관중 원정관중`
 
-## Cloudflare Pages 연결
+## Cloudflare 배포 (Workers Builds)
 
-1. dash.cloudflare.com → Workers & Pages → Create → Pages → **Connect to Git** → 이 저장소 선택
-2. Framework preset: None / Build command: 비움 / **Build output directory: `public`**
-3. 프로젝트 이름 `jikgwan2026` → `https://jikgwan2026.pages.dev`
+2026-12-12에 연결했어요. Cloudflare가 새 Git 연결 프로젝트에 Pages 대신 Workers Builds를 안내해서, Pages가 아니라 Workers로 배포해요.
 
-주소가 다르게 나오면 `python3 tools/build_site.py https://실제주소.pages.dev` 로 다시 빌드해요 (링크 미리보기용).
+- 연결 방법: dash.cloudflare.com → Workers & Pages → **Create application** → **From Git repository** → **Continue with GitHub** → 이 저장소 선택
+- Worker 이름: `kleague-recap-2026` (`wrangler.jsonc`의 `name`과 같아야 하고, 다르면 빌드가 실패해요)
+- Build command: 비움 / Deploy command: `npx wrangler deploy` (기본값)
+- 주소: `https://<Worker 이름>.<계정 서브도메인>.workers.dev` → 계정 서브도메인은 `dosogoso`
+
+`tools/build_site.py`의 기본 주소는 위 주소로 맞춰 두었어요. 주소가 바뀌면 `python3 tools/build_site.py https://새주소` 로 다시 빌드해요(링크 미리보기용 `og:url`, `og:image`).
 
 ## 팀 바로가기 링크
 
@@ -67,4 +77,4 @@ RAW 한 줄 형식: `MMDD 라운드 홈 원정 홈골 원정골 관중 원정관
 | | | 전남 | `?team=jeonnam` |
 | | | 김해 | `?team=gimhae` |
 
-예: `https://jikgwan2026.pages.dev/?team=daegu`
+예: `https://kleague-recap-2026.dosogoso.workers.dev/?team=daegu`
