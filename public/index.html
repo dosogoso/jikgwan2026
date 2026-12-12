@@ -242,6 +242,7 @@ button:focus-visible,.m:focus-within{outline:2px solid var(--chalk);outline-offs
 .qopt.right{opacity:1;background:var(--hi);border-color:var(--hi);color:var(--bg)}
 .qopt.wrong{opacity:1;text-decoration:line-through}
 .qres{display:grid;gap:12px}
+.qres[hidden]{display:none}
 .qmsg{margin:0;font-weight:600}
 .quiz.done .qopt{pointer-events:none}
 /* fan type */
@@ -574,6 +575,43 @@ body{background:var(--ink)}
 @media (min-width:700px){
  .card.lay-poster .txt>*{max-width:520px!important}
 }
+/* 2026-12-13 DS: 폰에서 직관 MVP 두 칸을 위아래로 쌓고 글자를 키움 */
+@media (max-width:560px){
+ html body .card .tiles.two,html body .card .tiles.two:has(.lk){grid-template-columns:1fr!important;gap:12px}
+ html body .card .tiles.two .tile{padding:18px 20px 20px}
+ html body .card .tiles.two .tile:not(.lk){display:grid;grid-template-columns:1fr auto;align-items:end;column-gap:12px}
+ html body .card .tiles.two .tile:not(.lk) .tl{grid-column:1/-1}
+ html body .card .tiles.two .tile:not(.lk)>b{margin:0;font-size:64px}
+ html body .card .tiles.two .tile .tn{font-size:38px!important}
+ html body .card .tiles.two .tile.lk{padding-inline:20px}
+ html body .card .tiles.two .tile.lk .lr{column-gap:10px;padding:10px 0;align-items:center}
+ html body .card .tiles.two .tile.lk .lr .tn{font-size:22px!important}
+ html body .card .tiles.two .tile.lk .lr b{font-size:28px!important}
+ html body .card .tiles.two .tile.lk .lr strong{font-size:14px!important}
+ html body .card .tiles.two .tile.lk .lr i{font-size:16px!important;line-height:1}
+ html body .tile .tl{font-size:17px}
+}
+/* 2026-12-13 DS: 시즌 타임라인 — 승 초록·무 회색·패 빨강(차분하게), 직관한 경기만 밝게, 고르게 줄바꿈 */
+html body .tl .row{grid-template-columns:6.6em minmax(0,1fr)}
+html body .tl .rn small{white-space:nowrap;font-size:10.5px}
+html body .tl .dots{display:grid;gap:6px;justify-content:start}
+html body .tl .d{width:19px;height:19px;opacity:.32;box-shadow:none!important;outline:0!important}
+html body .tl .d.W{background:#5aa872}
+html body .tl .d.D{background:#8b9099}
+html body .tl .d.L{background:#c96464}
+html body .tl .d.go{opacity:1;transform:scale(1.18);box-shadow:0 0 0 2.5px currentColor!important}
+/* 2026-12-13 DS: 폰 저장 화면 미리보기 카드를 키움(화면 높이에 맞춰) */
+@media (max-width:699px){
+ html body .card:has(.shr) .shr figure{flex-basis:min(60cqw,300px,max(120px,calc((100svh - 420px)*9/16)))}
+ html body .card:has(.shr) .shr{padding-inline:calc(50% - min(30cqw,150px,max(60px,calc((100svh - 420px)*9/32))));margin:18px 0 20px}
+}
+/* 저장 화면 카드 확대 보기: 누르면 크게, 옆으로 밀면 넘김 */
+.shr figure{cursor:zoom-in}
+.shzoom{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));cursor:zoom-out;touch-action:none;animation:shz .18s ease-out}
+.shzoom img{max-width:100%;max-height:calc(100% - 36px);user-select:none;-webkit-user-drag:none;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+.shzoom .zpos{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font:600 14px var(--mono,monospace);opacity:.8}
+.shzoom button{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px}
+@keyframes shz{from{opacity:0}to{opacity:1}}
 
 .card h1,.card h2{word-break:keep-all}
 .card>.bgfx.bgfx{position:absolute;inset:0;pointer-events:none;z-index:0}
@@ -1972,7 +2010,7 @@ function buildCards(){
   const segs=D.L.segs;
   const segRec=segs.map(([nm,a,b])=>{const s=mine.filter(g=>g.r>=a&&g.r<=b);return{nm,n:s.length,...rec(s)}});
   const hot=segRec.slice().sort((x,y)=>y.n-x.n||y.w-x.w)[0],first=mine[0],last=mine[n-1];
-  const tlRow=([nm,a,b],i)=>`${/^(스플릿|플레이오프|승강)/.test(nm)?'<div class="sep"></div>':""}<div class="row"><span class="rn">${nm}<small>${segRec[i].w}승 ${segRec[i].d}무 ${segRec[i].l}패</small></span><div class="dots">${games.filter(g=>g.r>=a&&g.r<=b).map(g=>`<span class="d ${g.res}${picked.has(g.id)?" go":""}" title="${g.tbd?g.r+"R · 일정 미정":g.r+"R vs "+g.opp}"></span>`).join("")}</div></div>`;
+  const tlRow=([nm,a,b],i)=>`${/^(스플릿|플레이오프|승강)/.test(nm)?'<div class="sep"></div>':""}<div class="row"><span class="rn">${nm}<small>직관 ${segRec[i].w}승 ${segRec[i].d}무 ${segRec[i].l}패</small></span><div class="dots" style="grid-template-columns:repeat(${(n=>Math.ceil(n/Math.ceil(n/10)))(games.filter(g=>g.r>=a&&g.r<=b).length)},19px)">${games.filter(g=>g.r>=a&&g.r<=b).map(g=>`<span class="d ${g.res}${picked.has(g.id)?" go":""}" title="${g.tbd?g.r+"R · 일정 미정":g.r+"R vs "+g.opp}"></span>`).join("")}</div></div>`;
   const C=[];
   C.push(card("team",6000,`<div class="eyebrow rise">${t.en} · ${D.L.name} 2026</div><h1 class="rise">${team} 팬의<br>2026년</h1><p class="rise">${t.st}에서, 그리고 원정길에서 보낸 한 시즌을 돌아볼게요.</p>`,"",{solo:true,demo:false}));
   C.push(card("team-dark",7000,`<div class="eyebrow rise">올해 직관</div><p class="rise">홈 ${homeN}경기, 원정 ${awayN}경기. 지금까지 치른 ${played.length}경기 중 ${Math.round(n/played.length*100)}%를 현장에서 봤어요.</p><p class="note rise">첫 직관은 ${fmtD(first.date)} ${first.opp}전, 마지막은 ${fmtD(last.date)} ${last.opp}전.</p>`,
@@ -1997,8 +2035,8 @@ function buildCards(){
   else if(mo&&moT.length<=2){tiles.push(`<div class="tile"><div class="tl">MOM 최다</div><div class="tn">${moT.map(x=>x.n).join(" · ")}</div><b>${mo.mom}<em>번</em></b></div>`);cap.push("MOM 최다는 직관 경기 MOM 횟수")}
   const dif=o=>Math.round(o.aA*10)/10-Math.round(o.oA*10)/10;
   /* 유독 당신 앞에서: 순위 리스트 (순위 · 이름 · 직관 평점 · 다른 경기 대비 차이) */
-  if(RS.lucks.length){const G=RS.lucks[0].goal;tiles.push(`<div class="tile lk"><div class="tl">유독 당신 앞에서</div>${RS.lucks.map((o,k)=>`<div class="lr"><i>${k+1}</i><span class="tn">${o.n}</span><b>${G?o.ga+"<em>골</em>":f1(o.aA)}</b><strong>+${G?f2(o.gA-o.gO):f1(dif(o))}</strong></div>`).join("")}</div>`);
-    cap.push(G?"유독 당신 앞에서는 직관 골 수와 다른 경기 대비 경기당 골 차이":"유독 당신 앞에서는 직관 평균과 다른 경기 대비 차이")}
+  if(RS.lucks.length){const G=RS.lucks[0].goal;tiles.push(`<div class="tile lk"><div class="tl">평소보다 잘했어요</div>${RS.lucks.map((o,k)=>`<div class="lr"><i>${k+1}</i><span class="tn">${o.n}</span><b>${G?o.ga+"<em>골</em>":f1(o.aA)}</b><strong>+${G?f2(o.gA-o.gO):f1(dif(o))}</strong></div>`).join("")}</div>`);
+    cap.push(G?"‘평소보다 잘했어요’는 직관 골 수와 다른 경기 대비 경기당 골 차이":"‘평소보다 잘했어요’는 직관 평균과 다른 경기 대비 차이")}
   if(tiles.length)C.push(card("team",9000,`<div class="eyebrow rise">직관 MVP</div><h2 class="rise">당신이 본 날의<br>주인공들</h2><p class="note">${cap.join(" · ")} 기준</p>`,
     `<div class="tiles${tiles.length>1?" two":""}">${tiles.join("")}</div>`,{ask:"당신이 본 날,<br>가장 빛난 선수는?",after:true}));
   const homeG=mine.filter(g=>g.home),awayG=mine.filter(g=>!g.home);
@@ -2018,8 +2056,8 @@ function buildCards(){
   if(others.length){const o=rec(others),show=others.slice(0,10);
     C.push(card(major.length%2?"team":"team-dark",9000,`<div class="eyebrow rise">그 밖의 직관</div><h2 class="rise">${others.length}경기를 더 함께했어요</h2><p class="rise">${o.w}승 ${o.d}무 ${o.l}패. 홈 ${others.filter(g=>g.home).length}경기, 원정 ${others.filter(g=>!g.home).length}경기.</p>`,
       `<div class="minis">${show.map(g=>`<div class="mini"><span><i class="rd ${g.res}"></i>${fmtD(g.date)} ${g.opp}</span><b>${g.gf}–${g.ga}</b></div>`).join("")}</div>${others.length>show.length?`<div class="more" style="margin-top:8px">+ ${others.length-show.length}경기 더</div>`:""}`,{after:true}))}
-  C.push(card("team-dark",10000,`<div class="eyebrow rise">시즌 타임라인</div><h2 class="rise">한 시즌, 한 눈에</h2><p class="note rise">테두리가 있는 점이 직관한 경기예요.</p>`,
-    `<div class="tl">${segs.map((sg,i)=>games.some(g=>g.r>=sg[1]&&g.r<=sg[2])?tlRow(sg,i):"").join("")}</div><div class="legend"><span><i style="background:var(--hi)"></i>승</span><span><i style="background:color-mix(in srgb,currentColor 45%,transparent)"></i>무</span><span><i style="box-shadow:inset 0 0 0 2px currentColor"></i>패</span><span><i style="outline:2px solid currentColor;outline-offset:1px"></i>직관</span></div>`,{after:true}));
+  C.push(card("team-dark",10000,`<div class="eyebrow rise">시즌 타임라인</div><h2 class="rise">한 시즌, 한 눈에</h2><p class="note rise">밝게 표시된 점이 직관한 경기예요.</p>`,
+    `<div class="tl">${segs.map((sg,i)=>games.some(g=>g.r>=sg[1]&&g.r<=sg[2])?tlRow(sg,i):"").join("")}</div><div class="legend"><span><i style="background:#5aa872"></i>승</span><span><i style="background:#8b9099"></i>무</span><span><i style="background:#c96464"></i>패</span><span>밝은 점 = 직관한 경기</span></div>`,{after:true}));
   {const cnt={};mine.forEach(g=>{const k=g.home?team:g.opp;cnt[k]=(cnt[k]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0],topSt=D.T[top[0]].st;
    C.push(card("team",8000,`<div class="eyebrow rise">나의 경기장</div><h2 class="rise">${topSt}</h2><p class="rise">${top[1]}번 찾은, 올해 가장 익숙한 경기장이에요.${awayN?` 원정 ${awayN}경기로 왕복 ${dist.toLocaleString()}km를 오갔어요. 서울↔부산을 ${busan}번 왕복한 셈이에요.`:` 원정 없이 홈에서만 응원했어요.`}</p><p class="note rise">경기장 간 직선거리 기준</p>`,
      stadiumMap(t,cnt),{after:false}))}
@@ -2154,7 +2192,7 @@ function bookTitle({t,n,mine,fairy,goals,conceded,dist,homeN,awayN,me}){
     case"away":return `원정길 ${dist.toLocaleString()}km`;
     case"home":return `${team}의 홈, ${homeN}번의 기억`;
     default:return `${goals+conceded}골의 함성`}}
-function shareKinds(){const S=shareData,k=["games","title"];if(S.bestG)k.push("best");if(typeof cards!=="undefined"&&cards.some(c=>c.classList.contains("cele")))k.push("cele");if(S.PS.sc.length)k.push("scorer");if(S.RS.best||S.RS.luck)k.push("mvp");k.push("card");return k}
+function shareKinds(){const S=shareData,k=["games"];if(S.bestG)k.push("best");if(S.RS.best||S.RS.luck)k.push("mvp");k.push("title");if(S.PS.sc.length)k.push("scorer");k.push("card");if(typeof cards!=="undefined"&&cards.some(c=>c.classList.contains("cele")))k.push("cele");return k}
 const SHN={games:"직관",title:"팬타이틀",cele:"축하",scorer:"득점자",mvp:"직관MVP",card:"선수카드",best:"올해의직관"};
 async function makeShareImage(kind){const S=shareData,cs=getComputedStyle(document.documentElement),v=k=>cs.getPropertyValue(k).trim();
   const dark=kind==="title"||kind==="mvp",bg=dark?v("--t2"):v("--t1"),fg=dark?v("--t2on"):v("--ton"),W=1080,H=1920;
@@ -2181,7 +2219,10 @@ async function makeShareImage(kind){const S=shareData,cs=getComputedStyle(docume
   /* 팬 유형 문양을 캔버스에 그림 (h=강조색, c=선 색, b=바탕색) */
   const typeImg=async(k,X,Y,sz,h,c,b)=>{const svgS=typeSVG(k).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" ').replace(/var\(--hi\)/g,h).replace(/var\(--bg\)/g,b).replace(/currentColor/g,c);
     const im=new Image();await new Promise(r=>{im.onload=r;im.onerror=r;im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svgS)});try{x.drawImage(im,X,Y,sz,sz)}catch(e){}};
-  if(kind==="games"){txt("올해 직관",`700 52px ${BODY}`,L,420,hi);txt(String(S.n),`420px ${DSP}`,L-10,820,hi);x.font=`420px ${DSP}`;const nw=x.measureText(String(S.n)).width;txt("경기",`110px ${DSP}`,L+nw+10,820);
+  if(kind==="games"){txt("올해 직관",`700 52px ${BODY}`,L,420,hi);/* 팬 칭호 알약: '올해 직관'과 같은 높이 오른쪽. 형광(--hi1)이 어두운 알약 위에서 잘 보이면 어두운 알약+형광 글자, 아니면 본문색 알약 */
+    if(S.fairy&&S.fairy.h){const NE=v("--hi1"),R=W-90;x.font=`700 44px ${BODY}`;const tw=x.measureText(S.fairy.h).width,ph=78,pw=tw+64,px=R-pw,py=401-ph/2;
+      x.fillStyle=CR(NE,"#14161b")>=3?"#14161b":fg;x.beginPath();x.roundRect(px,py,pw,ph,ph/2);x.fill();x.fillStyle=NE;x.textAlign="center";x.fillText(S.fairy.h,px+pw/2,py+ph/2+15);x.textAlign="left"}
+    txt(String(S.n),`420px ${DSP}`,L-10,820,hi);x.font=`420px ${DSP}`;const nw=x.measureText(String(S.n)).width;txt("경기",`110px ${DSP}`,L+nw+10,820);
     txt(`${S.me.w}승 ${S.me.d}무 ${S.me.l}패`,`110px ${DSP}`,L,1040);txt(`직관 승률 ${Math.round(S.me.w/S.n*100)}%`,`700 56px ${BODY}`,L,1140);
     txt(`현장에서 본 골 ${S.goals}골`,`700 48px ${BODY}`,L,1300);if(S.aud)txt(`함께 응원한 팬 ${S.aud.toLocaleString()}명`,`700 48px ${BODY}`,L,1380);if(S.dist)txt(`원정길 ${S.dist.toLocaleString()}km`,`700 48px ${BODY}`,L,1460)}
   if(kind==="title"){await typeImg(S.fairy.k,L-10,270,320,hi,fg,bg);txt("당신은",`700 56px ${BODY}`,L,700,hi);const ls=wrap(S.fairy.h,`190px ${DSP}`,M);ls.slice(0,3).forEach((l,i)=>txt(l,`190px ${DSP}`,L,910+i*200,hi));
@@ -2217,8 +2258,8 @@ async function makeShareImage(kind){const S=shareData,cs=getComputedStyle(docume
     x.globalAlpha=.3;x.fillStyle=fg;x.fillRect(L,y+40,M,3);x.globalAlpha=1;y+=big?210:160})}
   if(kind==="mvp"){txt("직관 MVP",`700 52px ${BODY}`,L,420,hi);txt("당신이 본 날의 주인공들",`92px ${DSP}`,L,540);let y=680;
     const box=(h)=>{x.fillStyle="rgba(255,255,255,.08)";x.beginPath();x.roundRect(L,y,M,h,40);x.fill()};
-    if(S.RS.best){box(420);txt("평점 1위",`700 46px ${BODY}`,L+50,y+90,hi);txt(fit(S.RS.best.n,`110px ${DSP}`,M-100),`110px ${DSP}`,L+50,y+220);txt(S.RS.best.aA.toFixed(1),`150px ${DSP}`,L+50,y+370,hi);txt(`직관 ${S.RS.best.at.length}경기 평균`,`700 42px ${BODY}`,L+320,y+360);y+=470}
-    if(S.RS.lucks&&S.RS.lucks.length){const ls=S.RS.lucks,G=ls[0].goal,h=190+ls.length*130;box(h);txt("유독 당신 앞에서",`700 46px ${BODY}`,L+50,y+90,hi);
+    if(S.RS.best){box(290);txt("평점 1위",`700 46px ${BODY}`,L+50,y+90,hi);x.textAlign="right";txt(`직관 ${S.RS.best.at.length}경기 평균`,`700 36px ${BODY}`,L+M-50,y+88);const sc=S.RS.best.aA.toFixed(1);x.font=`150px ${DSP}`;const sw=x.measureText(sc).width;txt(sc,`150px ${DSP}`,L+M-50,y+240,hi);x.textAlign="left";txt(fit(S.RS.best.n,`110px ${DSP}`,M-150-sw),`110px ${DSP}`,L+50,y+232);y+=340}
+    if(S.RS.lucks&&S.RS.lucks.length){const ls=S.RS.lucks,G=ls[0].goal,h=190+ls.length*130;box(h);txt("평소보다 잘했어요",`700 46px ${BODY}`,L+50,y+90,hi);
       ls.forEach((o,i)=>{const yy=y+210+i*130,d=G?Math.round((o.gA-o.gO)*100)/100:Math.round(o.aA*10)/10-Math.round(o.oA*10)/10;txt(String(i+1),`500 40px ${MONO}`,L+50,yy-8);txt(fit(o.n,`84px ${DSP}`,M-600),`84px ${DSP}`,L+110,yy);txt(G?o.ga+"골":o.aA.toFixed(1),`96px ${DSP}`,L+M-430,yy,hi);txt(`+${G?d:d.toFixed(1)}`,`700 46px ${BODY}`,L+M-190,yy-6,hi)});
       txt(G?"직관 골 · 다른 경기 대비 경기당 골 차이":"직관 평균 · 다른 경기 대비 차이",`700 32px ${BODY}`,L+50,y+h-40)}}
   if(kind==="card"){const F=S.FC,fc="#f6f3ec",on="#141414",tcol=teamAccent(fc,on);txt("나의 2026 선수 카드",`700 52px ${BODY}`,L,360,hi);
@@ -2279,11 +2320,29 @@ async function saveImage(){const toast=$("toast");if(!SHB.length){toast.textCont
 async function saveAll(){const toast=$("toast");if(!SHB.length)await buildShares();let ok=0;
   for(const o of SHB){const r=await saveBlob(o.b,`jikgwan-2026-${(D.T[team].en||"team").toLowerCase().replace(/[^a-z0-9]+/g,"-")}-${o.k}.png`);if(r==="ok")ok++;else if(r==="fallback"||r==="fail"){toast.textContent="한 장씩 길게 눌러 저장해 주세요.";showImg(o.url);return}else if(r==="declined")break;else{await new Promise(z=>setTimeout(z,1500))}}
   toast.textContent=ok?`${ok}장을 저장했어요.`:"저장을 취소했어요."}
+/* 저장 화면: 카드를 누르면 크게 보기, 옆으로 밀면 넘김, 누르거나 ✕로 닫기 */
+document.addEventListener("click",e=>{const f=e.target.closest(".shr figure");if(!f)return;
+ e.stopPropagation();e.preventDefault();
+ const figs=[...f.parentNode.querySelectorAll("figure")];let i=figs.indexOf(f);
+ const z=document.createElement("div");z.className="shzoom";z.setAttribute("role","dialog");z.setAttribute("aria-label","카드 크게 보기");
+ z.innerHTML=`<img alt=""><span class="zpos"></span><button type="button" aria-label="닫기">✕</button>`;
+ const img=z.querySelector("img"),pos=z.querySelector(".zpos");
+ const show=n=>{i=Math.max(0,Math.min(figs.length-1,n));const im=figs[i].querySelector("img");img.src=im.src;img.alt=im.alt;pos.textContent=`${i+1} / ${figs.length}`};
+ const step=d=>{const n=Math.max(0,Math.min(figs.length-1,i+d));if(n===i)return;img.animate([{opacity:.3,transform:`translateX(${d*24}px)`},{opacity:1,transform:"none"}],{duration:180,easing:"ease-out"});show(n)};
+ const close=()=>{figs[i].scrollIntoView({inline:"center",block:"nearest",behavior:"instant"});setTimeout(shPos,50);z.remove();document.removeEventListener("keydown",key,true)};
+ const key=k=>{if(k.key==="Escape")close();else if(k.key==="ArrowRight")step(1);else if(k.key==="ArrowLeft")step(-1);else return;k.stopPropagation();k.preventDefault()};
+ let sx=0,sy=0,moved=false;
+ z.addEventListener("pointerdown",ev=>{sx=ev.clientX;sy=ev.clientY;moved=false});
+ z.addEventListener("pointerup",ev=>{const dx=ev.clientX-sx,dy=ev.clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){moved=true;step(dx<0?1:-1)}});
+ z.addEventListener("click",ev=>{ev.stopPropagation();if(moved){moved=false;return}close()});
+ document.addEventListener("keydown",key,true);show(i);document.body.appendChild(z)},true);
 $("cards").addEventListener("click",e=>{const o=e.target.closest(".qopt");
-  if(o){const q=o.closest(".quiz");if(q.classList.contains("done"))return;q.classList.add("done");const ans=+q.dataset.ans,al=+q.dataset.all,v=+o.dataset.v;
-    q.querySelectorAll(".qopt").forEach(b=>{b.disabled=true;if(+b.dataset.v===ans)b.classList.add("right")});if(v!==ans)o.classList.add("wrong");
+  /* 보기를 고르지 않고 빈 곳을 누르면 바로 정답 공개 */
+  const qz=!o&&!e.target.closest("button,a")&&e.target.closest(".card")===cards[idx]?cards[idx].querySelector(".quiz:not(.done)"):null;
+  if(o||qz){const q=o?o.closest(".quiz"):qz;if(q.classList.contains("done"))return;q.classList.add("done");const ans=+q.dataset.ans,al=+q.dataset.all,v=o?+o.dataset.v:null;
+    q.querySelectorAll(".qopt").forEach(b=>{b.disabled=true;if(+b.dataset.v===ans)b.classList.add("right")});if(o&&v!==ans)o.classList.add("wrong");
     const res=q.querySelector(".qres");res.hidden=false;res.querySelectorAll(".f").forEach(f=>f.classList.add("grow"));
-    q.closest(".card").querySelector(".qhint").textContent=v===ans?"정답이에요!":`아쉬워요. 정답은 ${ans}%예요.`;
+    q.closest(".card").querySelector(".qhint").textContent=v===null?`정답은 ${ans}%예요.`:v===ans?"정답이에요!":`아쉬워요. 정답은 ${ans}%예요.`;
     res.querySelector(".qmsg").textContent=ans>al?`시즌 전체 승률 ${al}%보다 ${ans-al}%p 높았어요. 당신이 오면 팀이 더 힘을 냈네요!`:ans<al?`시즌 전체 승률 ${al}%보다 ${al-ans}%p 낮았어요. 다음 시즌엔 직관 승률도 같이 올려 봐요!`:`시즌 전체 승률과 똑같았어요. 늘 팀과 같은 걸음이었네요.`;
     const cd=q.closest(".card");cd.dataset.dur="7000";$("tapNext").hidden=false;cancelAnimationFrame(raf);remain=7000;if(!paused)tick();return}
   if(e.target.closest(".quiz.done")){const x=e.clientX,w=$("story").getBoundingClientRect();if(x-w.left<w.width*.3)prev();else next()}
@@ -2300,7 +2359,7 @@ function celebrate(cards){const T=D.T[team],cols=[...new Set([...T.hv,"#ffd34d",
 /* 카드 구도 지정: 머리말로 카드 종류를 찾아 lay-* 클래스 부여 */
 function layDecorate(cards){const plan={"당신은":"vis-first poster","함께 있던":"poster","나의 경기장":"vis-first poster","득점왕":"top"};
   cards.forEach(c=>{const eb=(c.querySelector(".eyebrow")||{}).textContent||"";const k=Object.keys(plan).find(k=>eb.includes(k));const v=k?plan[k]:(c.querySelector("h1")?"poster":null);if(v)v.split(" ").forEach(x=>c.classList.add("lay-"+x))})}
-function polishText(cards){layDecorate(cards);celebrate(cards);const SRC=/기준|공식|까지(의|$)|직선거리|테두리가 있는|라운드$|플레이오프$|1·2차전|최종$|최종 순위|개막 라운드/;
+function polishText(cards){layDecorate(cards);celebrate(cards);const SRC=/기준|공식|까지(의|$)|직선거리|밝게 표시된|라운드$|플레이오프$|1·2차전|최종$|최종 순위|개막 라운드/;
   cards.forEach(c=>{c.querySelectorAll(".note").forEach(n=>{if(SRC.test(n.textContent.trim())){n.classList.add("src");n.classList.remove("rise");c.appendChild(n)}});
     c.querySelectorAll("p:not(.src)").forEach(p=>{if(p.closest(".tile,.fcard,.qopts"))return;p.innerHTML=p.innerHTML.replace(/([.!?])\s+(?=[^\s<])/g,"$1<br>")})})}
 function startStory(){
