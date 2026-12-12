@@ -50,7 +50,7 @@
 - `?team=daegu`, `?team=대구`, `#daegu` 모두 지원(TEAM_SLUG 표는 src의 BOOT 부분과 README). 해당 팀의 경기 고르기 화면으로 바로 열림. 저장돼 있던 다른 팀 선택은 덮어씀.
 
 ## 남은 일
-1. 승강PO 2차전(12/12, kleague.com gameId 2 · meetSeq 3 · leagueId 1) 결과·평점·원정 관중 반영
+1. 승강PO 2차전(12/12, kleague.com gameId 2 · meetSeq 3 · leagueId 1) — 2026-12-12 일부 반영: 결과 광주 2-1 서울E, 득점·도움, 광주 잔류 카드, 서울E 위로 카드(서울E는 승격 레이스 카드 제외). **남은 것: 평점·MOM·관중(원정 관중) 채우기** (REC_RAW `1212 광주 서울E` 줄의 평점 0과 MOM `-`, RAW 관중 칸)
    - K1 RAW `1212 40 광주 서울E` / K2 RAW `1212 38 광주 서울E` 두 줄 모두 채우기, REC_RAW 양쪽 추가
    - 결과에 맞춰 광주·서울E 승강PO 카드(facts) 문구, 잔류/승격 축하 카드, SEASON_EVENTS 정리
    - 연장·승부차기 가능성 있음 → 합산 결과 문구 처리 필요
