@@ -493,8 +493,6 @@ body{background:var(--ink)}
 .card:has(.shr) .shnav{margin-bottom:22px}
 .card:has(.shr) .btns{gap:12px}
 .card:has(.shr) .btns.sm{margin-top:16px;gap:14px}
-/* 팀 고르기(PC): 긴 영문 이름(JEONBUK HYUNDAI MOTORS 등)은 잘리지 않게 줄바꿈 허용. 휴대폰은 한 줄 그대로 */
-@media (min-width:900px){.teams small{white-space:normal;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;line-height:1.25}}
 /* ===== 카드 구도: 대부분 가운데, 일부만 포스터형(그림 가운데 + 글 아래 왼쪽)·상단형 ===== */
 .card.lay-poster,.card.lay-top{align-items:flex-start!important;text-align:left!important}
 .card.lay-poster{justify-content:flex-end!important;padding-bottom:84px!important}

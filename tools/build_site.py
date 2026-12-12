@@ -89,9 +89,6 @@ ANALYTICS_JS=r'''<script>
 })();
 </script>'''
 if GOATCOUNTER_CODE or CF_BEACON_TOKEN:
-    a='경기 기록 출처: K리그 공식 홈페이지(kleague.com)</p>'
-    assert a in src
-    src=src.replace(a,'경기 기록 출처: K리그 공식 홈페이지(kleague.com)<br>익명 방문 통계를 수집해요</p>',1)
     tail=''
     if GOATCOUNTER_CODE:
         assert re.fullmatch(r'[a-z0-9-]+',GOATCOUNTER_CODE),GOATCOUNTER_CODE
