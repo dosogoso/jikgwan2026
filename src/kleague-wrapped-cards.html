@@ -597,7 +597,11 @@ html body .tl .d.go{opacity:1;transform:scale(1.18);box-shadow:0 0 0 2.5px curre
  html body .card:has(.shr) .shr{padding-inline:calc(50% - min(28.5cqw,150px,max(60px,calc((100svh - 450px)*9/32))));margin:12px 0 14px}
  html body .card:has(.shr) .shnav{margin-bottom:16px}
 }
-.shnav .shb{display:none}
+/* 2026-12-13 DS: PC(마우스)에서만 카드 목록 양옆에 넘김 화살표 */
+.shwrap{position:relative}
+.shwrap .shb{display:none;position:absolute;top:50%;z-index:3;transform:translateY(-50%);width:42px;height:42px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:24px;line-height:1;cursor:pointer}
+.shwrap #shPrev{left:-54px}.shwrap #shNext{right:-54px}
+@media (hover:hover) and (pointer:fine){.shwrap .shb{display:block}}
 #shPos{display:flex;align-items:center;justify-content:center}
 .shd{padding:7px 3px;border:0;background:none;color:inherit;cursor:pointer;line-height:0}
 .shd::before{content:"";display:block;width:6px;height:6px;border-radius:3px;background:currentColor;opacity:.35;transition:width .2s,opacity .2s}
@@ -2036,7 +2040,7 @@ function buildCards(){
     fcardHTML(FC,t),{ask:"당신을 선수 카드로<br>만든다면?"}));
   shareData={t,n,me,fairy,goals,aud,dist,FC,PS,RS,bestG:best&&best.tags.length?best:null};
   C.push(card("team-dark",0,`<h2 class="rise">마음에 드는 장면을<br>저장해 보세요</h2>
-    <div class="interactive rise"><div class="shr" id="shr" aria-label="공유 카드 목록"></div><div class="shnav"><button type="button" class="shb" id="shPrev" aria-label="이전 카드">‹</button><span id="shPos">1 / 5</span><button type="button" class="shb" id="shNext" aria-label="다음 카드">›</button></div>
+    <div class="interactive rise"><div class="shwrap"><button type="button" class="shb" id="shPrev" aria-label="이전 카드">‹</button><div class="shr" id="shr" aria-label="공유 카드 목록"></div><button type="button" class="shb" id="shNext" aria-label="다음 카드">›</button></div><div class="shnav"><span id="shPos"></span></div>
     <div class="btns"><button class="cta" id="saveimg" type="button">이 카드 저장</button><button class="cta ghost" id="saveall" type="button">전체 저장</button></div>
     <p class="shcta">친구들과 2026 직관을 공유해보세요!</p>
     <div class="btns sm"><button class="lnk" id="replay" type="button">다시 보기</button><button class="lnk" id="edit" type="button">경기 수정</button></div><div class="toast" id="toast" role="status"></div><p class="note">${ASOF[lg]}의 K리그 공식 기록으로 만들었어요.</p></div>`,"",{copy,share:true}));
@@ -2300,6 +2304,8 @@ async function saveAll(){const toast=$("toast");if(!SHB.length)await buildShares
 /* 저장 화면: 카드를 누르면 크게 보기, 옆으로 밀면 넘김, 누르거나 ✕로 닫기 */
 document.addEventListener("click",e=>{const f=e.target.closest(".shr figure");if(!f)return;
  e.stopPropagation();e.preventDefault();
+ /* 옆 카드를 누르면 가운데로, 가운데 카드를 누를 때만 크게 보기 */
+ if(f!==shNear()){shTo(f,true);return}
  const figs=[...f.parentNode.querySelectorAll("figure:not([data-c])")];let i=+f.dataset.i||0;
  const z=document.createElement("div");z.className="shzoom";z.setAttribute("role","dialog");z.setAttribute("aria-label","카드 크게 보기");
  z.innerHTML=`<img alt=""><span class="zpos"></span><button type="button" aria-label="닫기">✕</button>`;
