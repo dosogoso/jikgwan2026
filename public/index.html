@@ -590,7 +590,18 @@ body{background:var(--ink)}
  html body .card .tiles.two .tile.lk .lr strong{font-size:14px!important}
  html body .card .tiles.two .tile.lk .lr i{font-size:16px!important;line-height:1}
  html body .tile .tl{font-size:17px}
+ /* 2026-12-13 DS: 제목과 칸 사이 넓히고, 평점 1위는 이름을 라벨 바로 아래·평점은 오른쪽 가운데로, 칸 높이 줄임 */
+ html body .card .tiles.two{margin-top:26px}
+ html body .card .tiles.two .tile{padding:12px 18px 12px}
+ html body .card .tiles.two .tile:not(.lk){grid-template-rows:auto auto;row-gap:4px;align-items:center}
+ html body .card .tiles.two .tile:not(.lk) .tl{grid-column:1;grid-row:1;margin:0}
+ html body .card .tiles.two .tile:not(.lk) .tn{grid-column:1;grid-row:2;margin:0;line-height:1.05}
+ html body .card .tiles.two .tile:not(.lk)>b{grid-column:2;grid-row:1/3;align-self:center;line-height:1}
+ html body .card .tiles.two .tile.lk .lr{padding:5px 0}
+ html body .card .tiles.two .tile .tl{margin-bottom:2px}
 }
+/* 2026-12-13 DS: 직관 MVP 평점은 검정 대신 이름과 같은 글자색(어두운 칸 위 검정이 어색) */
+html body .card .tiles .tile>b,html body .card .tiles .tile.lk .lr b{color:inherit}
 /* 2026-12-13 DS: 시즌 타임라인 — 승 초록·무 회색·패 빨강(차분하게), 직관한 경기만 밝게, 고르게 줄바꿈 */
 html body .tl .row{grid-template-columns:6.6em minmax(0,1fr)}
 html body .tl .rn small{white-space:nowrap;font-size:10.5px}
@@ -2258,10 +2269,15 @@ async function makeShareImage(kind){const S=shareData,cs=getComputedStyle(docume
     x.globalAlpha=.3;x.fillStyle=fg;x.fillRect(L,y+40,M,3);x.globalAlpha=1;y+=big?210:160})}
   if(kind==="mvp"){txt("직관 MVP",`700 52px ${BODY}`,L,420,hi);txt("당신이 본 날의 주인공들",`92px ${DSP}`,L,540);let y=680;
     const box=(h)=>{x.fillStyle="rgba(255,255,255,.08)";x.beginPath();x.roundRect(L,y,M,h,40);x.fill()};
-    if(S.RS.best){box(290);txt("평점 1위",`700 46px ${BODY}`,L+50,y+90,hi);x.textAlign="right";txt(`직관 ${S.RS.best.at.length}경기 평균`,`700 36px ${BODY}`,L+M-50,y+88);const sc=S.RS.best.aA.toFixed(1);x.font=`150px ${DSP}`;const sw=x.measureText(sc).width;txt(sc,`150px ${DSP}`,L+M-50,y+240,hi);x.textAlign="left";txt(fit(S.RS.best.n,`110px ${DSP}`,M-150-sw),`110px ${DSP}`,L+50,y+232);y+=340}
-    if(S.RS.lucks&&S.RS.lucks.length){const ls=S.RS.lucks,G=ls[0].goal,h=190+ls.length*130;box(h);txt("평소보다 잘했어요",`700 46px ${BODY}`,L+50,y+90,hi);
-      ls.forEach((o,i)=>{const yy=y+210+i*130,d=G?Math.round((o.gA-o.gO)*100)/100:Math.round(o.aA*10)/10-Math.round(o.oA*10)/10;txt(String(i+1),`500 40px ${MONO}`,L+50,yy-8);txt(fit(o.n,`84px ${DSP}`,M-600),`84px ${DSP}`,L+110,yy);txt(G?o.ga+"골":o.aA.toFixed(1),`96px ${DSP}`,L+M-430,yy,hi);txt(`+${G?d:d.toFixed(1)}`,`700 46px ${BODY}`,L+M-190,yy-6,hi)});
-      txt(G?"직관 골 · 다른 경기 대비 경기당 골 차이":"직관 평균 · 다른 경기 대비 차이",`700 32px ${BODY}`,L+50,y+h-40)}}
+    if(S.RS.best){box(250);txt("평점 1위",`700 46px ${BODY}`,L+50,y+82,hi);x.textAlign="right";txt(`직관 ${S.RS.best.at.length}경기 평균`,`700 36px ${BODY}`,L+M-50,y+80);const sc=S.RS.best.aA.toFixed(1);x.font=`150px ${DSP}`;const sw=x.measureText(sc).width;txt(sc,`150px ${DSP}`,L+M-50,y+212,hi);x.textAlign="left";txt(fit(S.RS.best.n,`110px ${DSP}`,M-150-sw),`110px ${DSP}`,L+50,y+204);y+=290}
+    if(S.RS.lucks&&S.RS.lucks.length){const ls=S.RS.lucks,G=ls[0].goal,h=140+ls.length*115;box(h);txt("평소보다 잘했어요",`700 46px ${BODY}`,L+50,y+90,hi);
+      /* 순위 · 이름(왼쪽) · 평점(팀 색, 조금 작게) · +차이(흰 글자로 강조, 오른쪽 끝) */
+      const RX=L+M-50,dv=ls.map(o=>{const d=G?Math.round((o.gA-o.gO)*100)/100:Math.round(o.aA*10)/10-Math.round(o.oA*10)/10;return`+${G?d:d.toFixed(1)}`});
+      x.font=`700 50px ${BODY}`;const dw=Math.max(...dv.map(t=>x.measureText(t).width)),sx=RX-dw-26;
+      ls.forEach((o,i)=>{const yy=y+210+i*115,sv=G?o.ga+"골":o.aA.toFixed(1);x.font=`80px ${DSP}`;const svw=x.measureText(sv).width;
+        txt(String(i+1),`500 40px ${MONO}`,L+50,yy-8);txt(fit(o.n,`84px ${DSP}`,sx-svw-36-(L+110)),`84px ${DSP}`,L+110,yy);
+        x.textAlign="right";txt(sv,`80px ${DSP}`,sx,yy,hi);txt(dv[i],`700 50px ${BODY}`,RX,yy-4);x.textAlign="left"});
+      x.globalAlpha=.55;txt(G?"직관 골 · 다른 경기 대비 경기당 골 차이":"직관 평균 · 다른 경기 대비 차이",`500 32px ${BODY}`,L+12,y+h+56);x.globalAlpha=1}}
   if(kind==="card"){const F=S.FC,fc="#f6f3ec",on="#141414",tcol=teamAccent(fc,on);txt("나의 2026 선수 카드",`700 52px ${BODY}`,L,360,hi);
     const cw=760,ch=1090,cx=(W-cw)/2,cy=440,P=[[.14,0],[.86,0],[1,.07],[1,.89],[.5,1],[0,.89],[0,.07]];
     const path=(ox,oy)=>{x.beginPath();P.forEach(([a,b],i)=>x[i?"lineTo":"moveTo"](ox+cx+a*cw,oy+cy+b*ch));x.closePath()};
