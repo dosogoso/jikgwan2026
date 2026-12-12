@@ -4,7 +4,7 @@ P=lambda *a: os.path.join(ROOT,*a)
 os.makedirs(P('build'),exist_ok=True)
 """리빌 버전(kleague-wrapped-reveal.html)을 배포용 site/index.html로 변환."""
 import re,sys
-SITE_URL=sys.argv[1] if len(sys.argv)>1 else "https://jikgwan2026.pages.dev"
+SITE_URL=sys.argv[1] if len(sys.argv)>1 else "https://kleague-recap-2026.dosogoso.workers.dev"
 src=open(P('build','reveal.html'),encoding='utf-8').read()
 src=re.sub(r'^<title>.*?</title>\n','',src,count=1)
 src=src.replace('<meta name="claude:viewport-fit-sides" content="cover">\n','',1)
