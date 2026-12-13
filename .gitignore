@@ -3,3 +3,5 @@ __pycache__/
 .DS_Store
 .wrangler/
 HANDOFF.md
+data/
+tools/collect.js

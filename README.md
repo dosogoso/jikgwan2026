@@ -60,7 +60,7 @@
 
 - 경기 결과·관중·선수 평점·득점 기록: K리그 공식 홈페이지(kleague.com)
 - 원정 관중 수: K리그 데이터포털(portal.kleague.com)의 관중 현황
-- 기록은 `data/kleague-2026.json`을 마지막으로 받은 날 기준이에요.
+- 기록은 원본(`src`)의 경기 데이터 줄(RAW)에 들어 있어요. kleague.com에서 받은 원자료 묶음과 수집 스크립트는 공개 저장소에 올리지 않아요.
 
 K리그·한국프로축구연맹과 관계없는 비공식 팬 프로젝트예요.
 
@@ -77,9 +77,7 @@ src/kleague-wrapped-cards.html  원본. 카드 내용·문구·경기 데이터�
 tools/
   build_reveal.py               원본 → build/reveal.html (오로라 배경, 테마 색 입히기)
   build_site.py                 build/reveal.html → public/index.html (링크 미리보기, 저장·공유 버튼, 통계)
-  collect.js                    kleague.com에서 기록을 받는 브라우저 콘솔 스크립트
   update.py                     받은 기록을 원본에 반영
-data/kleague-2026.json          마지막으로 받은 기록
 docs/                           README 이미지
 wrangler.jsonc                  Cloudflare Workers 배포 설정
 ```
@@ -101,7 +99,7 @@ Windows에서는 `python3` 대신 `python`을 써요. Windows의 파이썬은 �
 
 ### 기록 업데이트
 
-1. kleague.com 아무 페이지에서 개발자 도구 콘솔을 열고 `tools/collect.js` 내용을 붙여넣어 실행 → `kleague-2026.json` 다운로드
+1. kleague.com에서 받은 기록 파일(`kleague-2026.json`, 저장소에는 없음)을 준비
 2. `python3 tools/update.py data/kleague-2026.json src/kleague-wrapped-cards.html`
 3. 위 빌드 두 줄 실행 → 커밋·푸시
 
