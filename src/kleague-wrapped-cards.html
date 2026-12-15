@@ -2482,5 +2482,14 @@ const TEAM_SLUG={seoul:"서울",ulsan:"울산",jeonbuk:"전북",gangwon:"강원"
   if(team!==k||lg!==L[0]){lg=L[0];team=k;picked=new Set()}save()})();
 renderTeams();
 if(team)showStep2();
+/* 2026-12-15 점검용: 주소에 ?debug=1 이 있을 때만 저장 화면 캐러셀 상태를 화면 위에 표시(아이폰 캐러셀 멈춤 조사) */
+if(/[?&]debug=1/.test(location.search))(()=>{const box=document.createElement("div");box.style.cssText="position:fixed;left:6px;top:calc(6px + env(safe-area-inset-top));z-index:99999;max-width:62vw;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.78);color:#0f0;font:10px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:none";document.body.appendChild(box);
+  const log=[],L=m=>{log.unshift(((performance.now()/1000)%1000).toFixed(2)+" "+m);log.length=7};
+  const inShr=e=>e.target&&e.target.closest&&e.target.closest("#shr");
+  ["touchstart","touchmove","touchend","touchcancel","pointerdown","pointercancel","dragstart","contextmenu"].forEach(t=>document.addEventListener(t,e=>{if(!inShr(e))return;if(t==="touchmove"){if(Date.now()-(L.mv||0)<250)return;L.mv=Date.now()}
+    const p=e.touches&&e.touches[0]||e,el=p&&p.clientX!=null?document.elementFromPoint(p.clientX,p.clientY):null;L(t+(el?" @"+(el.id||el.tagName.toLowerCase()+(el.dataset&&el.dataset.c?"(c)":"")):"")+(e.defaultPrevented?" prevented":""))},{capture:true,passive:true}));
+  document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="shr"){if(Date.now()-(L.sc||0)<300)return;L.sc=Date.now();L("scroll "+Math.round(e.target.scrollLeft))}},{capture:true,passive:true});
+  setInterval(()=>{const el=document.getElementById("shr");if(!el||!el.offsetParent){box.textContent="debug: 저장 화면 아님";return}const cs=getComputedStyle(el),f=shNear(),ch=[...el.children];
+    box.textContent=[`left ${Math.round(el.scrollLeft)} / max ${el.scrollWidth-el.clientWidth}`,`scrollW ${el.scrollWidth} clientW ${el.clientWidth}`,`pad ${cs.paddingLeft} ${cs.paddingRight} gap ${cs.columnGap}`,`snap ${cs.scrollSnapType} | ovx ${cs.overflowX}`,`near ${f?ch.indexOf(f)+"/"+ch.length+(f.dataset.c?" clone":" real")+" i"+f.dataset.i:"-"} touch ${typeof shTouch!=="undefined"?shTouch:"?"}`,`zoom ${document.querySelectorAll(".shzoom").length} vv ${window.visualViewport?Math.round(visualViewport.width)+"x"+Math.round(visualViewport.height)+" s"+visualViewport.scale.toFixed(2):"-"}`,navigator.userAgent.replace(/^.*?OS ([\d_]+).*Version\/([\d.]+).*$/,"iOS $1 Safari $2").slice(0,60),...log].join("\n")},200)})();
 </script>
 
