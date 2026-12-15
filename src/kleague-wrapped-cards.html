@@ -642,6 +642,12 @@ html body .tl .d.go{opacity:1;transform:scale(1.18);box-shadow:0 0 0 2.5px curre
 html body .card .shcta{margin:20px auto 0;width:fit-content;max-width:none;font-size:14px;font-weight:700;color:var(--hi);text-align:center}
 /* 저장 화면 카드 확대 보기: 누르면 크게, 옆으로 밀면 넘김 */
 .shr figure{cursor:zoom-in}
+/* 2026-12-15: 아이폰 캐러셀 멈춤 수정. 저장 화면 캐러셀을 감싼 상자의 폭이 내용에 맞춰 늘어나서,
+   사파리에서 캐러셀 폭 = 내용 폭이 되어 스크롤할 곳이 사라졌음(?debug=1로 확인: max 0). 폭을 카드 폭에 고정하고,
+   폰에서는 지금처럼 카드가 화면 끝까지 보이도록 좌우 여백만큼 바깥으로 넓힘 */
+.card .interactive:has(>.shwrap){width:100%;min-width:0;max-width:100%}
+.shwrap{width:100%;min-width:0}
+@media (max-width:699px){.card .interactive:has(>.shwrap)>.shwrap{width:auto;margin-left:calc(-1*max(24px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(24px,env(safe-area-inset-right,0px)))}}
 .shzoom{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));cursor:zoom-out;touch-action:none;animation:shz .18s ease-out}
 .shzoom img{max-width:100%;max-height:calc(100% - 36px);user-select:none;-webkit-user-drag:none;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
 .shzoom .zpos{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font:600 14px var(--mono,monospace);opacity:.8}
