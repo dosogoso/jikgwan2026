@@ -156,6 +156,16 @@ button:focus-visible,.m:focus-within{outline:2px solid var(--chalk);outline-offs
 .ha.h{color:var(--paper);border-color:var(--paper)}
 .dock{position:absolute;left:0;right:0;bottom:0;padding-block:16px calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));background:linear-gradient(transparent,var(--ink) 35%);z-index:5}
 .dock .inner{display:flex;gap:10px;align-items:center;justify-content:space-between}
+/* 2026-12-15 DS: 하단 'N경기 선택' 줄 위에서 밀어도 목록이 스크롤되게. 줄은 터치를 통과시키고 '결산 보기' 버튼만 눌림
+   (그 줄 뒤에 가려진 경기가 잘못 눌리지 않게 아래 스크립트에서 막음) */
+.dock{pointer-events:none}.dock .cta{pointer-events:auto}
+/* 2026-12-15 DS: 팀·경기 고르기 화면은 안쪽 목록이 아니라 페이지 전체가 스크롤되게(아이폰 사파리가 아래로 내릴 때 주소창을 접도록).
+   결산(스토리) 화면은 body.storybg라서 예전처럼 화면에 고정 */
+html:has(>body:not(.storybg)),body:not(.storybg),body:not(.storybg) .wrap{height:auto;min-height:100%}
+body:not(.storybg){overflow:visible}
+body:not(.storybg) .stage{height:auto;min-height:100vh;overflow:visible}
+body:not(.storybg) .setup{position:relative;inset:auto;overflow:visible}
+body:not(.storybg) .dock{position:fixed}
 .count{font-size:17px;font-weight:600;color:var(--muted)}
 .count b{color:var(--paper);font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margin-right:4px;vertical-align:-3px}
 @media (max-width:480px){.count{font-size:21px;color:var(--paper)}.count b{font-size:50px;vertical-align:-5px}.dock .cta{font-size:18px;padding:17px 26px}}
@@ -535,8 +545,11 @@ html body .tl.prep .d.go.lit{animation:lightup .32s ease-out both}
 .card.slot-run .tiles .tile:not(.lk)>b{visibility:hidden}
 /* ⑤ 선수 카드: 빙글 돌면서 날아와 앞면으로 멈춤(카드 뒤집기) */
 .card.qa .vis:has(.fcard){perspective:900px}
-@keyframes cardspin{0%{transform:translateY(40%) rotateY(-720deg) scale(.3);opacity:0}20%{opacity:1}75%{transform:translateY(-3%) rotateY(8deg) scale(1.05)}100%{transform:none}}
-.qa.on:not(.asking) .fcard{animation:cardspin 1.3s cubic-bezier(.15,.7,.25,1) both;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+/* 2026-12-15 DS: 폰에서 끊겨 보임 → ① 두 바퀴(720도)를 처음 0.3초에 몰아 돌아 한 프레임에 30도 넘게 건너뛰던 것을 한 바퀴로, 덜 급하게
+   ② 방패 모양 자르기(clip-path)가 회전하는 카드 안에 있으면 사파리가 매 프레임 다시 그릴 수 있음(WebKit 버그 보고) → 회전 중에는 카드 전체를 한 장의 층으로 고정 */
+@keyframes cardspin{0%{transform:translate3d(0,40%,0) rotateY(-360deg) scale(.4);opacity:0}25%{opacity:1}78%{transform:translate3d(0,-3%,0) rotateY(8deg) scale(1.04)}100%{transform:translate3d(0,0,0) rotateY(0) scale(1)}}
+.qa.on:not(.asking) .fcard{animation:cardspin 1.4s cubic-bezier(.3,.55,.3,1) both;will-change:transform;-webkit-transform-style:flat;transform-style:flat}
+.qa.on:not(.asking) .fcard:not(.spun) .fc-in{-webkit-transform:translateZ(0);transform:translateZ(0)}
 /* 2026-12-15 DS: 폰에서 선수 카드 회전이 끊김 → 그림자 필터(drop-shadow)가 회전하는 카드에 붙어 있으면 매 프레임 다시 그려야 해서 무거움.
    회전하는 동안은 그림자를 빼고, 회전이 끝나면 붙임 */
 .qa.on:not(.asking) .fcard:not(.spun){filter:none}
@@ -1977,7 +1990,7 @@ function renderTeams(){
   $("teams").innerHTML=ord.map(k=>TT[k]).map((t,i)=>`<button type="button" data-k="${t.k}" aria-pressed="${t.k===team}" class="${t.hv.length>1?"multi":""}" style="--a:${t.hv[0]};--b:${t.b};--on:${onFor(t.hv[0])};--hov:${band(t.hv)}">${kitSVG(t,"b"+lg+i,40)}<span class="tn"><b>${t.k}</b><small>${t.en}</small></span></button>`).join("");
 }
 document.querySelector(".seg").onclick=e=>{const b=e.target.closest("button");if(!b||b.dataset.lg===lg)return;lg=b.dataset.lg;team=null;picked=new Set();save();renderTeams()};
-$("teams").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(team!==b.dataset.k){team=b.dataset.k;picked=new Set()}save();showStep2();$("s2").scrollTop=0};
+$("teams").onclick=e=>{const b=e.target.closest("button");if(!b)return;if(team!==b.dataset.k){team=b.dataset.k;picked=new Set()}save();showStep2();scrollTo(0,0)};
 function showStep2(){
   D=buildLeague(lg);colors();games=tagGames(D,team,teamGames(D,team));
   const ok=new Set(games.filter(g=>g.played).map(g=>g.id));picked=new Set([...picked].filter(id=>ok.has(id)));
@@ -2005,14 +2018,14 @@ function showStep2(){
    +bySeg;
   updCount();
 }
-function rerender(){const y=$("s2").scrollTop;showStep2();$("s2").scrollTop=y}
+function rerender(){const y=scrollY;showStep2();scrollTo(0,y)}
 $("robins").addEventListener("click",e=>{
   if(e.target.closest("#allHome")){const h=games.filter(g=>!g.tbd&&g.home&&g.played),all=h.every(g=>picked.has(g.id));h.forEach(g=>all?picked.delete(g.id):picked.add(g.id));save();rerender();return}
   if(e.target.closest("#clr")){picked=new Set();save();rerender()}
 });
 $("robins").addEventListener("change",e=>{const l=e.target.closest(".gc");if(!l)return;const id=+l.dataset.id;e.target.checked?picked.add(id):picked.delete(id);save();rerender()});
 function updCount(){$("count").classList.remove("err");$("count").innerHTML=`<b id="cnt">${picked.size}</b>경기 선택`}
-$("back1").onclick=()=>{$("s2").hidden=true;$("dock").hidden=true;$("s1").hidden=false;renderTeams()};
+$("back1").onclick=()=>{$("s2").hidden=true;$("dock").hidden=true;$("s1").hidden=false;renderTeams();scrollTo(0,0)};
 $("go").onclick=()=>{if(!picked.size){$("count").classList.add("err");$("count").textContent="최소 한 경기를 골라주세요";return}startStory()};
 
 /* ================= CARDS ================= */
@@ -2480,7 +2493,7 @@ function startStory(){
   $("cards").innerHTML=C.map(c=>`<section class="card ${c.cls}${c.ask?" qa":""}${c.solo?" solo":""}${c.after?" vis-after":""}" data-dur="${c.dur}" style="${c.style||""}"><div class="bgfx"></div>${c.stripes?'<div class="stripes"></div>':""}${c.ask?`<div class="ask" aria-live="polite"><span class="ak">질문</span><p>${c.ask}</p><span class="ah">탭하면 답이 나와요</span></div>`:""}<div class="txt">${c.txt}</div>${c.vis?`<div class="vis rise">${c.vis}</div>`:""}</section>`).join("");
   cards=[...$("cards").children];if(window.themeDecorate)themeDecorate(cards);polishText(cards);
   $("bars").innerHTML=cards.map(()=>'<div class="bar"><i></i></div>').join("");
-  $("s1").hidden=$("s2").hidden=$("dock").hidden=true;$("story").hidden=false;$("stage").classList.add("storymode");document.body.classList.add("storybg");
+  window._setupY=scrollY;scrollTo(0,0);$("s1").hidden=$("s2").hidden=$("dock").hidden=true;$("story").hidden=false;$("stage").classList.add("storymode");document.body.classList.add("storybg");
   $("stamp").textContent=`${D.L.name} · ${team} · 2026`;
   paused=false;$("pause").textContent="❚❚";wireEnd();go(0);
 }
@@ -2527,7 +2540,7 @@ function revealFx(c){(c._fx||[]).forEach(clearTimeout);c._fx=[];if(c._raf)cancel
     const st=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);big.textContent=Math.round(to*e).toLocaleString();if(k<1)c._raf=requestAnimationFrame(st);else{big.style.display=big.style.minWidth=big.style.textAlign=""}};big.textContent="0";c._raf=requestAnimationFrame(st);busy(D+100)}
   /* ④ 이름 슬롯: 평점 1위 이름 (골 넣은 선수 카드는 DS 요청으로 연출 없음) */
     if(slotName(c,T,c.querySelector(".tiles .tile:not(.lk)>.tn")))busy(2400);
-  {const fc=c.querySelector(".fcard");if(fc){fc.classList.remove("spun");T(()=>fc.classList.add("spun"),1300);busy(1300)}}
+  {const fc=c.querySelector(".fcard");if(fc){fc.classList.remove("spun");T(()=>fc.classList.add("spun"),1400);busy(1400)}}
   /* ② 룰렛 */
   const ft=c.querySelector(".ftype");
   if(ft){const svg=ft.querySelector("svg"),W=svg.getBoundingClientRect().width,K=["twelve","win","loyal","away","home","goal"],pk=Math.max(0,K.indexOf(ft.dataset.k));
@@ -2547,7 +2560,7 @@ function pause(){if(paused)return;paused=true;clearTimeout(askT);cancelAnimation
 function resume(){if(!paused)return;paused=false;$("pause").textContent="❚❚";$("pause").setAttribute("aria-label","일시정지");if(cards[idx].classList.contains("asking")){askT=setTimeout(reveal,1200);return}if(+cards[idx].dataset.dur)tick()}
 const fxBusy=()=>{const c=cards[idx];return !!(c&&c._busy&&performance.now()<c._busy)};
 const next=()=>{if(fxBusy()){skipFx(cards[idx]);return}if(cards[idx].classList.contains("asking")){reveal();return}if(idx<cards.length-1)go(idx+1)},prev=()=>{if(fxBusy()){skipFx(cards[idx]);return}go(idx-1)};
-const toSetup=()=>{cancelAnimationFrame(raf);document.documentElement.style.backgroundColor=document.body.style.backgroundColor="";$("story").hidden=true;$("stage").classList.remove("storymode");document.body.classList.remove("storybg");showStep2()};
+const toSetup=()=>{cancelAnimationFrame(raf);document.documentElement.style.backgroundColor=document.body.style.backgroundColor="";$("story").hidden=true;$("stage").classList.remove("storymode");document.body.classList.remove("storybg");showStep2();scrollTo(0,window._setupY||0)};
 $("pause").onclick=()=>paused?resume():pause();
 $("tapNext").onclick=next;$("tapPrev").onclick=prev;$("navNext").onclick=next;$("navPrev").onclick=prev;$("close").onclick=toSetup;
 document.addEventListener("keydown",e=>{if($("story").hidden)return;if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")prev();else if(e.key===" "){e.preventDefault();paused?resume():pause()}else if(e.key==="Escape")toSetup()});
@@ -2567,6 +2580,9 @@ const TEAM_SLUG={seoul:"서울",ulsan:"울산",jeonbuk:"전북",gangwon:"강원"
   if(!q)return;q=q.trim();const k=TEAM_SLUG[q.toLowerCase().replace(/[^a-z]/g,"")]||q;
   const L=Object.entries(LEAGUES).find(([id,L])=>L.teams.some(t=>t.k===k));if(!L)return;
   if(team!==k||lg!==L[0]){lg=L[0];team=k;picked=new Set()}save()})();
+/* 하단 줄 뒤에 가려진 경기는 눌러도 선택되지 않게(스크롤만 통과) */
+document.addEventListener("click",e=>{const d=$("dock");if(d.hidden||!e.clientY||!e.target.closest||!e.target.closest("#s2"))return;
+  if(e.clientY>=d.querySelector(".inner").getBoundingClientRect().top-6){e.preventDefault();e.stopPropagation()}},true);
 renderTeams();
 if(team)showStep2();
 </script>
