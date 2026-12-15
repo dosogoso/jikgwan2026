@@ -146,6 +146,13 @@ body:not(.storybg){overflow:visible}
 body:not(.storybg) .stage{height:auto;min-height:100vh;overflow:visible}
 body:not(.storybg) .setup{position:relative;inset:auto;overflow:visible}
 body:not(.storybg) .dock{position:fixed}
+/* 2026-12-15 DS: 결산(스토리) 화면에서도 위아래로 밀면 사파리 주소창이 접히게. 터치 기기에서만:
+   스토리는 화면에 고정해 두고(position:fixed), 문서를 화면보다 조금 길게 해서 페이지가 스크롤될 여지를 줌 */
+@media (hover:none) and (pointer:coarse){
+ html:has(>body.storybg),body.storybg .wrap{height:auto}
+ body.storybg{height:auto;overflow:visible;min-height:calc(100vh + 120px);min-height:calc(100lvh + 120px)}
+ html body.storybg .stage.storymode.storymode{position:fixed;inset:0;width:auto;height:auto}
+}
 .count{font-size:17px;font-weight:600;color:var(--muted)}
 .count b{color:var(--paper);font-family:var(--display);font-weight:400;font-size:38px;line-height:1;margin-right:4px;vertical-align:-3px}
 @media (max-width:480px){.count{font-size:21px;color:var(--paper)}.count b{font-size:50px;vertical-align:-5px}.dock .cta{font-size:18px;padding:17px 26px}}
@@ -640,8 +647,8 @@ html body .tl .d.L{background:#c96464}
 html body .tl .d.go{opacity:1;transform:scale(1.18);box-shadow:0 0 0 2.5px currentColor!important}
 /* 2026-12-13 DS: 폰 저장 화면 미리보기 카드를 키움(화면 높이에 맞춰) */
 @media (max-width:699px){
- html body .card:has(.shr) .shr figure{flex-basis:min(57cqw,300px,max(120px,calc((100svh - 450px)*9/16)))}
- html body .card:has(.shr) .shr{padding-inline:calc(50% - min(28.5cqw,150px,max(60px,calc((100svh - 450px)*9/32))));margin:12px 0 14px}
+ html body .card:has(.shr) .shr figure{flex-basis:min(57cqw,300px,max(120px,calc((100svh - 405px)*9/16)));flex-basis:min(57cqw,300px,max(120px,calc((100dvh - 405px)*9/16)))}
+ html body .card:has(.shr) .shr{padding-inline:calc(50% - min(28.5cqw,150px,max(60px,calc((100svh - 405px)*9/32))));padding-inline:calc(50% - min(28.5cqw,150px,max(60px,calc((100dvh - 405px)*9/32))));margin:12px 0 14px}
  html body .card:has(.shr) .shnav{margin-bottom:16px}
 }
 /* 2026-12-13 DS: PC(마우스)에서만 카드 목록 양옆에 넘김 화살표 */
@@ -667,8 +674,8 @@ html body .card .shcta{margin:20px auto 0;width:fit-content;max-width:none;font-
 @media (max-width:699px) and (max-height:760px){
  html body .card:has(.shr){padding-bottom:calc(46px + env(safe-area-inset-bottom,0px))}
  html body .card:has(.shr) h2{margin-top:4px}
- html body .card:has(.shr) .shr figure{flex-basis:min(57cqw,300px,max(90px,calc((100svh - 450px)*9/16)))}
- html body .card:has(.shr) .shr{padding-inline:calc(50% - min(28.5cqw,150px,max(45px,calc((100svh - 450px)*9/32))));margin:8px 0 10px}
+ html body .card:has(.shr) .shr figure{flex-basis:min(57cqw,300px,max(90px,calc((100dvh - 405px)*9/16)))}
+ html body .card:has(.shr) .shr{padding-inline:calc(50% - min(28.5cqw,150px,max(45px,calc((100dvh - 405px)*9/32))));margin:8px 0 10px}
  html body .card:has(.shr) .shnav{margin-bottom:10px}
  html body .card .shcta{margin-top:12px}
  html body .card:has(.shr) .btns.sm{margin-top:12px}
@@ -2340,10 +2347,7 @@ let SHB=[];
 async function buildShares(){const el=$("shr");if(!el||el.dataset.built===team+shareData.n)return;el.dataset.built=team+shareData.n;SHB.forEach(o=>URL.revokeObjectURL(o.url));SHB=[];el.innerHTML="";
   for(const k of shareKinds()){let b;try{b=await makeShareImage(k)}catch(e){continue}const url=URL.createObjectURL(b);SHB.push({k,b,url});
     const fg=document.createElement("figure");fg.dataset.i=SHB.length-1;const im=document.createElement("img");im.src=url;im.alt=`${SHN[k]} 공유 카드`;fg.appendChild(im);el.appendChild(fg)}
-  /* 2026-12-13 DS: 끝과 처음이 이어지게 — 양쪽에 반대편 카드 복제(최대 2장)를 붙여 첫 화면 왼쪽에도 마지막 카드가 살짝 보임 */
-  const real=[...el.children],K=Math.min(2,real.length);
-  if(real.length>1){real.slice(-K).reverse().forEach(f=>{const c=f.cloneNode(true);c.dataset.c="1";c.setAttribute("aria-hidden","true");el.prepend(c)});
-    real.slice(0,K).forEach(f=>{const c=f.cloneNode(true);c.dataset.c="1";c.setAttribute("aria-hidden","true");el.append(c)})}
+  /* 2026-12-15 DS: 끝과 처음을 잇던 무한 슬라이드(양쪽 복제 카드)는 뺌. 첫 카드에서 왼쪽, 마지막 카드에서 오른쪽은 끝 */
   el.dataset.init="";shInit();shPos()}
 /* 가운데에 가장 가까운 카드(복제 포함) */
 const shNear=()=>{const el=$("shr");if(!el||!el.children.length)return null;const r=el.getBoundingClientRect(),cx=r.left+r.width/2;let best=null,bd=1e9;
@@ -2500,7 +2504,7 @@ $("tapNext").onclick=next;$("tapPrev").onclick=prev;$("navNext").onclick=next;$(
 document.addEventListener("keydown",e=>{if($("story").hidden)return;if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")prev();else if(e.key===" "){e.preventDefault();paused?resume():pause()}else if(e.key==="Escape")toSetup()});
 let holdT=null;
 $("story").addEventListener("pointerdown",e=>{if(e.target.closest(".interactive,.top,.nav"))return;holdT=setTimeout(pause,220)});
-$("story").addEventListener("pointerup",()=>clearTimeout(holdT));
+["pointerup","pointercancel"].forEach(t=>$("story").addEventListener(t,()=>clearTimeout(holdT)));
 function wireEnd(){
   $("replay").onclick=()=>go(0);$("edit").onclick=toSetup;
   $("saveimg").onclick=saveImage;$("saveall").onclick=saveAll;$("shPrev").onclick=()=>shGo(-1);$("shPos").onclick=e=>{const d=e.target.closest(".shd");if(d)shTo(shReal([...d.parentNode.children].indexOf(d)),true)};$("shNext").onclick=()=>shGo(1);$("shr").addEventListener("scroll",()=>{shPos();shWrap()},{passive:true});$("shr").addEventListener("touchstart",()=>{shTouch=true;clearTimeout(shWT)},{passive:true});["touchend","touchcancel"].forEach(t=>$("shr").addEventListener(t,()=>{shTouch=false;shWrap()},{passive:true}));if(window.ResizeObserver)new ResizeObserver(()=>{const el=$("shr");if(!el.dataset.init)shInit();else{const i=shIdx();shTo(shReal(i))}}).observe($("shr"));
