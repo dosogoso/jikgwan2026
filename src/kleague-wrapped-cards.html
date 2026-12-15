@@ -485,7 +485,7 @@ body{background:var(--ink)}
 @-webkit-keyframes csway{from{margin-left:-12px}to{margin-left:12px}}@keyframes csway{from{margin-left:-12px}to{margin-left:12px}}
 @keyframes bigin{0%{transform:scale(.55);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 .cele.on:not(.asking) .big{display:inline-block;animation:bigin .9s cubic-bezier(.2,.8,.2,1) .15s both}
-@media (prefers-reduced-motion:reduce){.celefx i,.celefx .bm,.cele .big{-webkit-animation:none!important;animation:none!important}.celefx i{transform:translateY(var(--y)) rotate(var(--r))}}
+/* 2026-12-15 DS: 동작 줄이기 설정에서도 꽃가루·스포트라이트 축하 연출을 보여 줌(전에는 여기서 멈췄음) */
 
 /* ===== 시안 2026-12-15: 질문→답 연출 (option-B) ===== */
 /* ① 경기 수: 숫자 카운트업(스크립트) */
@@ -516,7 +516,10 @@ html body .tl.prep .d.go.lit{animation:lightup .32s ease-out both}
 /* ⑤ 선수 카드: 빙글 돌면서 날아와 앞면으로 멈춤(카드 뒤집기) */
 .card.qa .vis:has(.fcard){perspective:900px}
 @keyframes cardspin{0%{transform:translateY(40%) rotateY(-720deg) scale(.3);opacity:0}20%{opacity:1}75%{transform:translateY(-3%) rotateY(8deg) scale(1.05)}100%{transform:none}}
-.qa.on:not(.asking) .fcard{animation:cardspin 1.3s cubic-bezier(.15,.7,.25,1) both}
+.qa.on:not(.asking) .fcard{animation:cardspin 1.3s cubic-bezier(.15,.7,.25,1) both;will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+/* 2026-12-15 DS: 폰에서 선수 카드 회전이 끊김 → 그림자 필터(drop-shadow)가 회전하는 카드에 붙어 있으면 매 프레임 다시 그려야 해서 무거움.
+   회전하는 동안은 그림자를 빼고, 회전이 끝나면 붙임 */
+.qa.on:not(.asking) .fcard:not(.spun){filter:none}
 /* 공유하기 카드: 요소 간격 넉넉하게 */
 .card:has(.shr) .txt{row-gap:0}
 .card:has(.shr) h2{margin-bottom:10px}
@@ -647,6 +650,16 @@ html body .card .shcta{margin:20px auto 0;width:fit-content;max-width:none;font-
    폰에서는 지금처럼 카드가 화면 끝까지 보이도록 좌우 여백만큼 바깥으로 넓힘 */
 .card .interactive:has(>.shwrap){width:100%;min-width:0;max-width:100%}
 .shwrap{width:100%;min-width:0}
+/* 2026-12-15 DS: 키 낮은 폰(아이폰 사파리 등) 저장 화면에서 '다시 보기·경기 수정'이 맨 아래 출처 문구와 겹침 → 간격과 미리보기 크기를 줄임 */
+@media (max-width:699px) and (max-height:760px){
+ html body .card:has(.shr){padding-bottom:calc(46px + env(safe-area-inset-bottom,0px))}
+ html body .card:has(.shr) h2{margin-top:4px}
+ html body .card:has(.shr) .shr figure{flex-basis:min(57cqw,300px,max(90px,calc((100svh - 450px)*9/16)))}
+ html body .card:has(.shr) .shr{padding-inline:calc(50% - min(28.5cqw,150px,max(45px,calc((100svh - 450px)*9/32))));margin:8px 0 10px}
+ html body .card:has(.shr) .shnav{margin-bottom:10px}
+ html body .card .shcta{margin-top:12px}
+ html body .card:has(.shr) .btns.sm{margin-top:12px}
+}
 @media (max-width:699px){.card .interactive:has(>.shwrap)>.shwrap{width:auto;margin-left:calc(-1*max(24px,env(safe-area-inset-left,0px)));margin-right:calc(-1*max(24px,env(safe-area-inset-right,0px)))}}
 .shzoom{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));cursor:zoom-out;touch-action:none;animation:shz .18s ease-out}
 .shzoom img{max-width:100%;max-height:calc(100% - 36px);user-select:none;-webkit-user-drag:none;border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.6)}
@@ -2409,6 +2422,8 @@ function go(n){idx=Math.max(0,Math.min(cards.length-1,n));
   cards.forEach((c,i)=>{c.classList.toggle("on",i===idx);c.setAttribute("aria-hidden",i!==idx)});
   [...$("bars").children].forEach((b,i)=>b.firstChild.style.width=i<idx?"100%":"0");
   $("story").style.color=getComputedStyle(cards[idx]).color;
+  /* 2026-12-15 DS: 아이폰 사파리(iOS 26)는 아래쪽 주소창 뒤에 페이지를 그리지 않고 바탕색만 보여 줘서 화면이 중간에 잘린 것처럼 보임 → 바탕색을 지금 카드 색으로 */
+  {const bc=getComputedStyle(cards[idx]).backgroundColor;document.documentElement.style.backgroundColor=document.body.style.backgroundColor=bc}
   $("tapNext").hidden=!!cards[idx].querySelector(".interactive:not(.done)");$("tapPrev").hidden=idx===0;
   clearTimeout(askT);cards.forEach(c=>c.classList.toggle("asking",c===cards[idx]&&c.classList.contains("qa")));
   cancelAnimationFrame(raf);remain=+cards[idx].dataset.dur;
@@ -2433,7 +2448,7 @@ function tlFx(c){(c._fx||[]).forEach(clearTimeout);c._fx=[];c.classList.remove("
   ds.forEach(d=>d.classList.remove("lit"));tl.classList.add("prep");const S=900,G=Math.max(40,Math.min(90,1400/Math.max(1,ds.length)));
   ds.forEach((d,k)=>c._fx.push(setTimeout(()=>d.classList.add("lit"),S+k*G)));c._fx.push(setTimeout(()=>tl.classList.remove("prep"),S+ds.length*G+400));c._busy=performance.now()+S+ds.length*G+400}
 /* 연출 중 탭: 다음 카드로 넘기지 않고 연출만 끝 화면으로 건너뜀 */
-function skipFx(c){if(!c)return;if(c._cqShow)c._cqShow(true);(c._fx||[]).forEach(clearTimeout);c._fx=[];if(c._raf)cancelAnimationFrame(c._raf);c._busy=0;c.classList.add("fx-skip");
+function skipFx(c){if(!c)return;if(c._cqShow)c._cqShow(true);(c._fx||[]).forEach(clearTimeout);c._fx=[];if(c._raf)cancelAnimationFrame(c._raf);c._busy=0;c.classList.add("fx-skip");c.querySelectorAll(".fcard").forEach(x=>x.classList.add("spun"));
   c.querySelectorAll(".roul").forEach(x=>x.remove());c.querySelectorAll(".slot").forEach(el=>{el.classList.remove("slot");el.style.height="";el.textContent=el.dataset.win});
   const big=c.querySelector(".vis .big");if(big&&big.dataset.to){big.textContent=(+big.dataset.to).toLocaleString();big.style.display=big.style.minWidth=big.style.textAlign=""}
   c.querySelectorAll(".tl.prep").forEach(tl=>{tl.querySelectorAll(".d.go").forEach(d=>d.classList.add("lit"));tl.classList.remove("prep")});c.querySelectorAll(".big").forEach(b=>{if(b.dataset.to)b._stop=true});
@@ -2446,7 +2461,7 @@ function revealFx(c){(c._fx||[]).forEach(clearTimeout);c._fx=[];if(c._raf)cancel
     const st=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);big.textContent=Math.round(to*e).toLocaleString();if(k<1)c._raf=requestAnimationFrame(st);else{big.style.display=big.style.minWidth=big.style.textAlign=""}};big.textContent="0";c._raf=requestAnimationFrame(st);busy(D+100)}
   /* ④ 이름 슬롯: 평점 1위 이름 (골 넣은 선수 카드는 DS 요청으로 연출 없음) */
     if(slotName(c,T,c.querySelector(".tiles .tile:not(.lk)>.tn")))busy(2400);
-  if(c.querySelector(".fcard"))busy(1300);
+  {const fc=c.querySelector(".fcard");if(fc){fc.classList.remove("spun");T(()=>fc.classList.add("spun"),1300);busy(1300)}}
   /* ② 룰렛 */
   const ft=c.querySelector(".ftype");
   if(ft){const svg=ft.querySelector("svg"),W=svg.getBoundingClientRect().width,K=["twelve","win","loyal","away","home","goal"],pk=Math.max(0,K.indexOf(ft.dataset.k));
@@ -2466,7 +2481,7 @@ function pause(){if(paused)return;paused=true;clearTimeout(askT);cancelAnimation
 function resume(){if(!paused)return;paused=false;$("pause").textContent="❚❚";$("pause").setAttribute("aria-label","일시정지");if(cards[idx].classList.contains("asking")){askT=setTimeout(reveal,1200);return}if(+cards[idx].dataset.dur)tick()}
 const fxBusy=()=>{const c=cards[idx];return !!(c&&c._busy&&performance.now()<c._busy)};
 const next=()=>{if(fxBusy()){skipFx(cards[idx]);return}if(cards[idx].classList.contains("asking")){reveal();return}if(idx<cards.length-1)go(idx+1)},prev=()=>{if(fxBusy()){skipFx(cards[idx]);return}go(idx-1)};
-const toSetup=()=>{cancelAnimationFrame(raf);$("story").hidden=true;$("stage").classList.remove("storymode");document.body.classList.remove("storybg");showStep2()};
+const toSetup=()=>{cancelAnimationFrame(raf);document.documentElement.style.backgroundColor=document.body.style.backgroundColor="";$("story").hidden=true;$("stage").classList.remove("storymode");document.body.classList.remove("storybg");showStep2()};
 $("pause").onclick=()=>paused?resume():pause();
 $("tapNext").onclick=next;$("tapPrev").onclick=prev;$("navNext").onclick=next;$("navPrev").onclick=prev;$("close").onclick=toSetup;
 document.addEventListener("keydown",e=>{if($("story").hidden)return;if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")prev();else if(e.key===" "){e.preventDefault();paused?resume():pause()}else if(e.key==="Escape")toSetup()});
@@ -2488,14 +2503,5 @@ const TEAM_SLUG={seoul:"서울",ulsan:"울산",jeonbuk:"전북",gangwon:"강원"
   if(team!==k||lg!==L[0]){lg=L[0];team=k;picked=new Set()}save()})();
 renderTeams();
 if(team)showStep2();
-/* 2026-12-15 점검용: 주소에 ?debug=1 이 있을 때만 저장 화면 캐러셀 상태를 화면 위에 표시(아이폰 캐러셀 멈춤 조사) */
-if(/[?&]debug=1/.test(location.search))(()=>{const box=document.createElement("div");box.style.cssText="position:fixed;left:6px;top:calc(6px + env(safe-area-inset-top));z-index:99999;max-width:62vw;padding:6px 8px;border-radius:8px;background:rgba(0,0,0,.78);color:#0f0;font:10px/1.35 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:none";document.body.appendChild(box);
-  const log=[],L=m=>{log.unshift(((performance.now()/1000)%1000).toFixed(2)+" "+m);log.length=7};
-  const inShr=e=>e.target&&e.target.closest&&e.target.closest("#shr");
-  ["touchstart","touchmove","touchend","touchcancel","pointerdown","pointercancel","dragstart","contextmenu"].forEach(t=>document.addEventListener(t,e=>{if(!inShr(e))return;if(t==="touchmove"){if(Date.now()-(L.mv||0)<250)return;L.mv=Date.now()}
-    const p=e.touches&&e.touches[0]||e,el=p&&p.clientX!=null?document.elementFromPoint(p.clientX,p.clientY):null;L(t+(el?" @"+(el.id||el.tagName.toLowerCase()+(el.dataset&&el.dataset.c?"(c)":"")):"")+(e.defaultPrevented?" prevented":""))},{capture:true,passive:true}));
-  document.addEventListener("scroll",e=>{if(e.target&&e.target.id==="shr"){if(Date.now()-(L.sc||0)<300)return;L.sc=Date.now();L("scroll "+Math.round(e.target.scrollLeft))}},{capture:true,passive:true});
-  setInterval(()=>{const el=document.getElementById("shr");if(!el||!el.offsetParent){box.textContent="debug: 저장 화면 아님";return}const cs=getComputedStyle(el),f=shNear(),ch=[...el.children];
-    box.textContent=[`left ${Math.round(el.scrollLeft)} / max ${el.scrollWidth-el.clientWidth}`,`scrollW ${el.scrollWidth} clientW ${el.clientWidth}`,`pad ${cs.paddingLeft} ${cs.paddingRight} gap ${cs.columnGap}`,`snap ${cs.scrollSnapType} | ovx ${cs.overflowX}`,`near ${f?ch.indexOf(f)+"/"+ch.length+(f.dataset.c?" clone":" real")+" i"+f.dataset.i:"-"} touch ${typeof shTouch!=="undefined"?shTouch:"?"}`,`zoom ${document.querySelectorAll(".shzoom").length} vv ${window.visualViewport?Math.round(visualViewport.width)+"x"+Math.round(visualViewport.height)+" s"+visualViewport.scale.toFixed(2):"-"}`,navigator.userAgent.replace(/^.*?OS ([\d_]+).*Version\/([\d.]+).*$/,"iOS $1 Safari $2").slice(0,60),...log].join("\n")},200)})();
 </script>
 
