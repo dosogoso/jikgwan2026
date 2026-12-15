@@ -32,11 +32,9 @@
   --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
-html,body{height:100%}
 body{background:var(--deep);color:var(--paper);font-family:var(--body);overflow:hidden;-webkit-tap-highlight-color:transparent}
 .wrap{height:100%;display:flex;align-items:center;justify-content:center}
 .stage{position:relative;width:100%;height:100%;overflow:hidden;background:var(--ink)}
-@media (min-width:900px){.stage{width:min(1180px,calc(100% - 48px));height:min(780px,calc(100% - 48px));border-radius:24px;box-shadow:0 30px 80px rgba(22,24,29,.18)}}
 button{font-family:inherit}
 button:focus-visible,.m:focus-within{outline:2px solid var(--chalk);outline-offset:2px}
 
@@ -176,16 +174,10 @@ body:not(.storybg) .dock{position:fixed}
 .card{position:absolute;inset:0;padding-block:72px 40px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;justify-content:center;gap:14px;opacity:0;pointer-events:none;transition:opacity .35s ease;overflow:hidden}
 .card.on{opacity:1;pointer-events:auto}
 .txt{display:contents}
-.card .eyebrow{order:0}.card .vis{order:1}.card .txt>*:not(.eyebrow){order:2}.card.vis-after .vis{order:3}
+.card .vis{order:1}.card .txt>*:not(.eyebrow){order:2}.card.vis-after .vis{order:3}
 /* 날짜·득점 같은 부가 정보(.note)는 메인 콘텐츠 아래로 */
 .card .txt>.note{order:4}
 .vis{position:relative;min-width:0}
-@media (min-width:99999px){
-  .card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:56px;align-items:center;padding:80px 84px 70px}
-  .card.solo{grid-template-columns:minmax(0,1fr)}
-  .txt{display:grid;gap:16px;align-content:center;max-width:460px}
-  .card .vis{order:0}
-}
 .interactive{position:relative;z-index:15}
 .eyebrow{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
 .card h2{word-break:keep-all;font-family:var(--display);font-weight:400;margin:0;line-height:1.08;font-size:clamp(30px,4.2cqw,52px);text-wrap:balance}
@@ -275,7 +267,6 @@ body:not(.storybg) .dock{position:fixed}
 .tk::before{top:-8px}.tk::after{bottom:-8px}
 .tk .mm{padding:12px 14px;display:grid;gap:4px;border-right:2px dashed color-mix(in srgb,var(--ton) 55%,transparent);min-width:0}
 .tk .mm small{font-family:var(--mono);font-size:11px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tk .mm strong{font-size:18px}
 .tk .sc{background:var(--t3);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:var(--display);font-size:30px;line-height:1}
 .tk .sc small{font-family:var(--body);font-size:11px;opacity:.85;margin-top:6px}
 .stamps{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
@@ -300,10 +291,8 @@ body:not(.storybg) .dock{position:fixed}
 .tl .row{display:grid;grid-template-columns:4.8em minmax(0,1fr);gap:12px;align-items:center}
 .tl .rn{font-size:12px;font-weight:700;opacity:.9}
 .tl .rn small{display:block;font-family:var(--mono);font-weight:500;font-size:10px;opacity:.8;margin-top:2px}
-.tl .dots{display:flex;flex-wrap:wrap;gap:6px}
 .tl .d{width:clamp(14px,1.4cqw,20px);height:clamp(14px,1.4cqw,20px);border-radius:50%}
-.tl .d.W{background:var(--hi)}.tl .d.D{background:color-mix(in srgb,currentColor 45%,transparent)}.tl .d.L{background:transparent;box-shadow:inset 0 0 0 2px color-mix(in srgb,currentColor 75%,transparent)}
-.tl .d.go{outline:2px solid currentColor;outline-offset:2px}
+
 .tl .d.U{background:transparent;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,currentColor 28%,transparent)}
 .tl .sep{border-top:1px dashed color-mix(in srgb,currentColor 40%,transparent)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;opacity:.85;margin-top:12px}
@@ -315,8 +304,6 @@ body:not(.storybg) .dock{position:fixed}
 .shr figure{flex:0 0 min(46cqw,230px);aspect-ratio:9/16;margin:0;scroll-snap-align:center;border-radius:14px;overflow:hidden;background:color-mix(in srgb,currentColor 10%,transparent);box-shadow:0 10px 28px rgba(0,0,0,.35)}
 .shr img{width:100%;height:100%;display:block;object-fit:cover}
 .shnav{display:flex;align-items:center;justify-content:center;gap:16px;font-family:var(--mono);font-size:14px;margin-bottom:10px}
-.shb{width:44px;height:44px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:inherit;font-size:24px;line-height:1;cursor:pointer}
-.btns.sm{gap:4px;margin-top:6px}
 .lnk{background:none;border:0;color:inherit;font:inherit;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:10px 8px;min-height:44px;cursor:pointer;opacity:.85}
 .fcard{width:min(250px,56cqw);aspect-ratio:3/4.3;margin:0 auto;position:relative;filter:drop-shadow(0 18px 30px rgba(0,0,0,.4))}
 .fc-in{position:absolute;inset:0;clip-path:polygon(14% 0,86% 0,100% 7%,100% 89%,50% 100%,0 89%,0 7%);background:linear-gradient(155deg,color-mix(in srgb,var(--fc) 55%,#fff) 0%,var(--fc) 42%,color-mix(in srgb,var(--fc) 72%,#000) 100%);padding:9% 10% 0;display:flex;flex-direction:column;text-align:left}
@@ -417,11 +404,7 @@ body{background:var(--ink)}
   .storymode .card>.txt>*,.storymode .card>.vis{width:100%;max-width:760px;margin-inline:auto}
   .storymode .card .vis:has(.tk),.storymode .card .vis:has(.tiles),.storymode .card .vis:has(.plist){max-width:560px}
   .storymode .card:has(>.src){padding-bottom:84px}
-  .storymode .card .big{font-size:clamp(92px,min(15cqw,24vh),200px)}
   .storymode .card .big.md{font-size:clamp(68px,min(11cqw,18vh),150px)}
-  .storymode .card h1{font-size:clamp(46px,min(7.5cqw,12vh),96px)}
-  .storymode .shr figure{flex-basis:min(200px,calc((100vh - 400px)*9/16))}
-  .storymode .shr{padding-inline:calc(50% - min(100px,calc((100vh - 400px)*9/32)))}
   .storymode .card:has(.shr) .shr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
 }
 
@@ -502,7 +485,6 @@ html body .tl.prep .d.go.lit{animation:lightup .32s ease-out both}
 .card:has(.shr) .shr{margin:14px 0 18px;gap:22px}
 @media (min-width:700px){.card:has(.shr) .shr{gap:32px}}
 .card:has(.shr) .shnav{margin-bottom:22px}
-.card:has(.shr) .btns{gap:12px}
 .card:has(.shr) .btns.sm{margin-top:16px;gap:14px}
 /* 공유·저장 버튼: 조금 작게, 폭이 모자라면 줄바꿈 */
 .card:has(.shr) .btns{max-width:100%}
@@ -517,17 +499,12 @@ html body .tl.prep .d.go.lit{animation:lightup .32s ease-out both}
 /* 키가 낮은 폰: 미리보기 카드와 간격을 줄여 상단 바와 겹치지 않게 */
 @media (max-width:699px) and (max-height:760px){
   .card:has(.shr){justify-content:safe center}
-  .card:has(.shr) .shr figure{flex-basis:min(46cqw,230px,max(90px,calc((100svh - 440px)*9/16)))}
-  .card:has(.shr) .shr{margin:8px 0 10px}
-  .card:has(.shr) .shnav{margin-bottom:12px}
-  .card:has(.shr) .btns.sm{margin-top:10px}
 }
 /* ===== 카드 구도: 대부분 가운데, 일부만 포스터형(그림 가운데 + 글 아래 왼쪽)·상단형 ===== */
 .card.lay-poster,.card.lay-top{align-items:flex-start!important;text-align:left!important}
 .card.lay-poster{justify-content:flex-end!important;padding-bottom:84px!important}
 .card.lay-top{justify-content:flex-start!important;padding-top:104px!important}
 .card.lay-poster p,.card.lay-top p,.card.lay-poster .vis>*,.card.lay-top .vis>*{margin-inline:0!important}
-.card.lay-poster .txt>*,.card.lay-top .txt>*,.card.lay-poster>.vis,.card.lay-top>.vis{margin-inline:0!important;text-align:left}
 .card.lay-poster .ftags,.card.lay-top .ftags,.card.lay-poster .btns,.card.lay-top .btns{justify-content:flex-start}
 .card.lay-poster .vis:has(.big),.card.lay-poster .vis:has(.crowd){text-align:left!important}
 .card.lay-poster .crowd,.card.lay-poster .crowd *{text-align:left!important;justify-content:flex-start!important}
@@ -548,7 +525,6 @@ html body .tl.prep .d.go.lit{animation:lightup .32s ease-out both}
 }
 /* 포스터형이어도 그림(지도·관중 수)은 가운데 */
 .card.lay-poster>.vis:has(.smap),.card.lay-poster>.vis:has(.crowd){text-align:center!important;align-self:stretch!important}
-.card.lay-poster>.vis:has(.smap)>*,.card.lay-poster>.vis:has(.crowd)>*{margin-inline:auto!important}
 .card.lay-poster .crowd,.card.lay-poster .crowd *{text-align:center!important;justify-content:center!important}
 .card.lay-poster .smap,.card.lay-poster .schips{margin-inline:auto!important;justify-content:center!important}
 /* 함께 있던 사람들: 머리말 없음 */
@@ -624,7 +600,6 @@ html body .card .shcta{margin:20px auto 0;width:fit-content;max-width:none;font-
    사파리에서 캐러셀 폭 = 내용 폭이 되어 스크롤할 곳이 사라졌음(?debug=1로 확인: max 0). 폭을 카드 폭에 고정하고,
    폰에서는 지금처럼 카드가 화면 끝까지 보이도록 좌우 여백만큼 바깥으로 넓힘 */
 .card .interactive:has(>.shwrap){width:100%;min-width:0;max-width:100%}
-.shwrap{width:100%;min-width:0}
 /* 2026-12-15 DS: 키 낮은 폰(아이폰 사파리 등) 저장 화면에서 '다시 보기·경기 수정'이 맨 아래 출처 문구와 겹침 → 간격과 미리보기 크기를 줄임 */
 @media (max-width:699px) and (max-height:760px){
  html body .card:has(.shr){padding-bottom:calc(46px + env(safe-area-inset-bottom,0px))}
@@ -667,16 +642,8 @@ html body .card .shcta{margin:20px auto 0;width:fit-content;max-width:none;font-
 .card.lightbg>.grainx{position:absolute;inset:0;pointer-events:none;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.55}
 .card .eyebrow{letter-spacing:.22em;color:var(--hi);opacity:1}
 .team-hi .eyebrow{color:inherit}
-@media all{
-  .card{align-items:center;text-align:center}
-  .card p{margin-inline:auto}
-  .card .vis{text-align:left;align-self:stretch}
-  .card .vis:has(.big),.card .vis:has(.crowd){text-align:center}
-  .card h2{font-size:clamp(32px,9cqw,48px);line-height:1.08}
-  .card h1{font-size:clamp(54px,15cqw,84px)}
-  .ftags{justify-content:center}
-  .card .btns{justify-content:center}
-}
+.card h2{font-size:clamp(32px,9cqw,48px);line-height:1.08}
+.card .btns{justify-content:center}
 .credit{margin:28px 0 0;font-size:12px;opacity:.6;text-align:center}
 </style>
 
