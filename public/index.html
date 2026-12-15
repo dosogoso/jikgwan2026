@@ -507,6 +507,36 @@ body{background:var(--ink)}
 .cele.on:not(.asking) .big{display:inline-block;animation:bigin .9s cubic-bezier(.2,.8,.2,1) .15s both}
 @media (prefers-reduced-motion:reduce){.celefx i,.celefx .bm,.cele .big{-webkit-animation:none!important;animation:none!important}.celefx i{transform:translateY(var(--y)) rotate(var(--r))}}
 
+/* ===== 시안 2026-12-15: 질문→답 연출 (option-B) ===== */
+/* ① 경기 수: 숫자 카운트업(스크립트) */
+/* ② 팬 유형: 문양 6개 룰렛 → 5개 튕겨 나가고 하나만 남음 */
+.roul{position:absolute;inset:0;pointer-events:none;z-index:3}
+.roul .re{position:absolute;left:50%;top:50%;will-change:transform,opacity}
+.roul .re{display:grid;place-items:center;aspect-ratio:1}
+.roul .re::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.14),rgba(255,255,255,0) 60%),rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 6px 16px rgba(0,0,0,.25);transition:opacity .35s}
+.roul .re svg{width:72%;height:auto;display:block;position:relative}
+.roul .re.win::before{opacity:0}
+.card.rl-run .ftype{visibility:hidden}
+.card.rl-run .txt>*{visibility:hidden;animation:none!important}
+/* 타임라인: 직관 점이 차례로 밝아짐 */
+html body .tl.prep .d.go:not(.lit){opacity:.32;transform:none;box-shadow:none!important}
+@keyframes lightup{0%{transform:scale(1)}50%{transform:scale(1.55)}100%{transform:scale(1.18)}}
+html body .tl.prep .d.go.lit{animation:lightup .32s ease-out both}
+/* 응원 인원 퀴즈: 결과 숫자 영역 */
+.cq .qres .crowd{margin-top:4px}
+/* 올해의 직관: 이름표를 크게, 형광색으로, 위쪽에 따로 */
+.card .txt>.bestlab{order:0;font-family:var(--display);font-size:clamp(34px,9cqw,48px);line-height:1.1;color:var(--hi2,#e9ff6b);text-shadow:0 2px 12px rgba(0,0,0,.28);margin:0 0 26px}
+/* 건너뛰기: 남은 등장 효과를 바로 끝냄 */
+.card.fx-skip,.card.fx-skip *{animation-duration:0s!important;animation-delay:0s!important}
+/* 이름 슬롯(공통) + 평점 1위: 도는 동안 점수는 숨김 */
+.card .slot{overflow:hidden;position:relative}
+.card .slot .reel{display:block;will-change:transform;font:inherit!important;opacity:1!important}
+.card .slot .reel>span{display:block;white-space:nowrap;opacity:1!important;font:inherit!important;color:inherit!important;margin:0!important;padding:0!important}
+.card.slot-run .tiles .tile:not(.lk)>b{visibility:hidden}
+/* ⑤ 선수 카드: 빙글 돌면서 날아와 앞면으로 멈춤(카드 뒤집기) */
+.card.qa .vis:has(.fcard){perspective:900px}
+@keyframes cardspin{0%{transform:translateY(40%) rotateY(-720deg) scale(.3);opacity:0}20%{opacity:1}75%{transform:translateY(-3%) rotateY(8deg) scale(1.05)}100%{transform:none}}
+.qa.on:not(.asking) .fcard{animation:cardspin 1.3s cubic-bezier(.15,.7,.25,1) both}
 /* 공유하기 카드: 요소 간격 넉넉하게 */
 .card:has(.shr) .txt{row-gap:0}
 .card:has(.shr) h2{margin-bottom:10px}
@@ -2043,7 +2073,7 @@ function buildCards(){
      <div class="qres" hidden><div class="cmp"><div class="r me"><span>직관 경기</span><div class="tr"><div class="f" style="--w:${Math.max(meP,3)}%"></div></div><b>${meP}%</b></div><div class="r"><span>시즌 전체</span><div class="tr"><div class="f" style="--w:${Math.max(allP,3)}%;opacity:.55"></div></div><b>${allP}%</b></div></div>
      <p class="qmsg"></p></div></div>`,{after:true}));
   C.push(card("team-dark",9000,`<div class="eyebrow rise">당신은</div><h2 class="rise">${fairy.h}</h2><p class="rise">${fairy.d}</p><p class="note rise">${fairy.ev}</p>${fairy.tags.length?`<div class="ftags rise">${fairy.tags.map(x=>`<span>#${x}</span>`).join("")}</div>`:""}`,
-    `<div class="ftype">${typeSVG(fairy.k)}</div>`,{ask:"올해 당신은<br>어떤 팬이었을까요?"}));
+    `<div class="ftype" data-k="${fairy.k}">${typeSVG(fairy.k)}</div>`,{ask:"올해 당신은<br>어떤 팬이었을까요?"}));
   C.push(card("team",7000,`<div class="eyebrow rise">현장에서 본 골</div><p class="rise">${josa(team,"이","가")} 당신 앞에서 넣은 골이에요. 상대에게는 ${conceded}골을 내줬어요.</p>`,
     `<span class="big" style="color:var(--hi)">${goals}</span><span class="unit">골</span>`));
   const PS=playerStats(mine);
@@ -2065,15 +2095,16 @@ function buildCards(){
   const homeFans=homeG.reduce((s,g)=>s+Math.max(0,(g.aud||0)-(g.awf||0)),0),awayFans=awayG.reduce((s,g)=>s+(g.awf||0),0),aud=homeFans+awayFans;
   const bigAway=awayG.slice().sort((a,b)=>(b.awf||0)-(a.awf||0))[0];
   if(aud){const row=(lb,v)=>`<div class="crow"><small>${lb}</small><span class="big md" style="color:var(--hi)">${v.toLocaleString()}</span><span class="unit">명</span></div>`;
-    C.push(card("team-dark",8000,`<div class="eyebrow rise">함께 있던 사람들</div><h2 class="rise">같은 편에서<br>응원한 사람들</h2><p class="rise">${[homeG.length?`홈 ${homeG.length}경기`:"",awayG.length?`원정 ${awayG.length}경기`:""].filter(Boolean).join(", ")}에서 ${josa(team,"과","와")} 같은 편에 섰던 사람들이에요.${bigAway&&awayG.length>1&&bigAway.awf?` 원정석이 가장 붐볐던 날은 ${fmtD(bigAway.date)} ${bigAway.opp}전이었어요.`:""}</p><p class="note rise">K리그 공식 집계 기준 · 홈은 전체 관중에서 원정 관중을 뺀 수</p>`,
-      `<div class="crowd">${homeG.length?row("홈",homeFans):""}${awayG.length?row("원정석",awayFans):""}</div>`))}
+    {const fo=crowdOpts(aud);C.push(card("team-dark",0,`<div class="eyebrow rise">맞혀 보세요</div><h2 class="rise">같은 편에서 응원한 사람,<br>몇 명이었을까요?</h2><p class="rise qhint">하나를 골라 보세요.</p><p class="note rise">K리그 공식 집계 기준 · 홈은 전체 관중에서 원정 관중을 뺀 수</p>`,
+      `<div class="interactive quiz cq" data-kind="crowd" data-ans="${fo.ans}"><div class="qopts">${fo.opts.map((v,k)=>`<button type="button" class="qopt" data-v="${k}">${fmtCrowd(v)}</button>`).join("")}</div>
+       <div class="qres" hidden><div class="crowd">${homeG.length?row("홈",homeFans):""}${awayG.length?row("원정석",awayFans):""}</div><p class="qmsg">${[homeG.length?`홈 ${homeG.length}경기`:"",awayG.length?`원정 ${awayG.length}경기`:""].filter(Boolean).join(", ")}에서 ${josa(team,"과","와")} 같은 편에 섰던 사람들이에요.${bigAway&&awayG.length>1&&bigAway.awf?` 원정석이 가장 붐볐던 날은 ${fmtD(bigAway.date)} ${bigAway.opp}전이었어요.`:""}</p></div></div>`,{after:true}))}}
   /* 3경기 이하: 전부 개별 카드 / 4경기 이상: 임팩트 큰 경기 2개만 개별 + 나머지는 한 장에 */
   let major=mine;
   if(n>3){const imp=g=>(g.tags.some(x=>x.w>=85)?3000:0)+(g.res==="W"?1000:g.res==="D"?300:0)+g.score*5+(g.gf-g.ga)*10;
     major=mine.slice().sort((x,y)=>imp(y)-imp(x)).slice(0,2).sort((x,y)=>x.date-y.date)}
   const others=mine.filter(g=>!major.includes(g));
   major.forEach((g,i)=>{const isBest=best&&best.tags.length&&g===best,dark=i%2===0;
-    C.push(card(dark?"team-dark":"team",8000,`<div class="eyebrow rise">${isBest?"올해의 직관 · ":n>3?"주요 경기 · ":""}${mine.indexOf(g)+1}번째 직관</div><h2 class="rise">${headline(g)}</h2><p class="rise">${comment(g)}</p><p class="note rise">${fmtFull(g.date)} · ${rlab(g)} · ${g.home?t.st:D.T[g.opp].st}</p>${gameLine(g)?`<p class="note rise">${gameLine(g)}</p>`:""}`,
+    C.push(card(dark?"team-dark":"team",8000,`${isBest?`<div class="bestlab rise">올해의 직관</div>`:""}<div class="eyebrow rise">${!isBest&&n>3?"주요 경기 · ":""}${mine.indexOf(g)+1}번째 직관</div><h2 class="rise">${headline(g)}</h2><p class="rise">${comment(g)}</p><p class="note rise">${fmtFull(g.date)} · ${rlab(g)} · ${g.home?t.st:D.T[g.opp].st}</p>${gameLine(g)?`<p class="note rise">${gameLine(g)}</p>`:""}`,
       `<div class="hero-tk" style="${dark?"":"--t1:var(--t3);--ton:#fff"}">${ticket(g,3)}</div>`,{style:`--bgcut:var(${dark?"--t2":"--t1"})`,after:true}))});
   if(others.length){const o=rec(others),show=others.slice(0,10);
     C.push(card(major.length%2?"team":"team-dark",9000,`<div class="eyebrow rise">그 밖의 직관</div><h2 class="rise">${others.length}경기를 더 함께했어요</h2><p class="rise">${o.w}승 ${o.d}무 ${o.l}패. 홈 ${others.filter(g=>g.home).length}경기, 원정 ${others.filter(g=>!g.home).length}경기.</p>`,
@@ -2184,6 +2215,11 @@ function typeSVG(k){const H="var(--hi)",C="currentColor",B="var(--bg)";
     case"away":return svg(`<path d="M30 170 C60 120 40 90 90 80 S150 60 160 34" stroke="${C}" stroke-width="5" stroke-dasharray="4 10" stroke-linecap="round" fill="none" opacity=".7"/><circle cx="30" cy="170" r="10" fill="${C}"/><path d="M160 10 C178 10 190 22 190 38 C190 58 160 84 160 84 C160 84 130 58 130 38 C130 22 142 10 160 10 Z" fill="${H}"/><circle cx="160" cy="38" r="10" fill="var(--bg)"/>`);
     case"home":return svg(`<path d="M100 14 L170 40 V94 Q170 152 100 186 Q30 152 30 94 V40 Z" fill="${H}"/><path d="M100 62 L142 98 V144 H58 V98 Z" fill="${B}"/><rect x="88" y="112" width="24" height="32" rx="3" fill="${H}"/>`);
     default:return svg(ball(100,108,56)+[[36,48,0],[160,40,1],[170,120,0],[28,138,1],[66,24,1],[140,178,0],[54,186,0]].map(([x,y,r],i)=>r?`<rect x="${x-6}" y="${y-10}" width="12" height="20" rx="3" fill="${i%2?C:H}" transform="rotate(${i*37} ${x} ${y})"/>`:`<circle cx="${x}" cy="${y}" r="7" fill="${i%3?C:H}"/>`).join(""))}}
+/* 응원 인원 퀴즈 보기: 정답과 약 0.55·1.45·1.9배 값을 같은 자리수(만 명이면 소수 한 자리)로 */
+function fmtCrowd(v){return v>=10000?`${(Math.round(v/1000)/10).toLocaleString()}만 명`:`${v.toLocaleString()}명`}
+function crowdOpts(t){const r=v=>{if(t>=10000)return Math.round(v/1000)*1000;if(v<100)return Math.max(1,Math.round(v));const m=Math.pow(10,Math.floor(Math.log10(v))-1);return Math.round(v/m)*m};
+  const ans=r(t),c=[ans];for(const f of [.55,1.45,1.9,.7,2.4,.35]){const x=r(t*f);if(x>0&&!c.some(y=>fmtCrowd(y)===fmtCrowd(x)))c.push(x);if(c.length===4)break}
+  const opts=c.sort((a,b)=>a-b);return{opts,ans:opts.indexOf(ans)}}
 function guessOpts(v){const c=[v];for(const d of [25,-25,50,-50,12,-12,75,-75,38,-38]){const x=v+d;if(x>=0&&x<=100&&!c.some(y=>Math.abs(y-x)<10))c.push(x);if(c.length===4)break}return c.sort((a,b)=>a-b)}
 function stadiumMap(t,cnt){const X=l=>((l-126.15)/(129.65-126.15))*170+15,Y=l=>((38.0-l)/(38.0-33.0))*210+10;
   const all=D.L.teams,hx=X(t.lng),hy=Y(t.lat);
@@ -2343,8 +2379,10 @@ function shTo(f,smooth){const el=$("shr");if(!el||!f)return;const r=el.getBoundi
   el.scrollTo({left:el.scrollLeft+(q.left+q.width/2)-(r.left+r.width/2),behavior:smooth?"smooth":"instant"})}
 /* 처음 보일 때 첫 카드를 가운데로 */
 function shInit(){const el=$("shr");if(!el||el.dataset.init||!el.clientWidth||!el.children.length)return;el.dataset.init="1";shTo(shReal(0));shPos()}
-/* 복제 카드에서 멈추면 같은 진짜 카드로 소리 없이 이동 */
-let shWT=null;function shWrap(){clearTimeout(shWT);shWT=setTimeout(()=>{const f=shNear();if(f&&f.dataset.c){const el=$("shr"),sn=el.style.scrollSnapType;el.style.scrollSnapType="none";shTo(shReal(f.dataset.i));requestAnimationFrame(()=>{el.style.scrollSnapType=sn})}},140)}
+/* 복제 카드에서 멈추면 같은 진짜 카드로 소리 없이 이동.
+   2026-12-15: 아이폰에서 빠르게 밀면 관성 스크롤 중에 이동이 끼어들어 캐러셀이 멈춰 버림(DS 제보) →
+   손가락이 닿아 있는 동안은 이동하지 않고, 스크롤이 완전히 멈춘 뒤(260ms)에만, 칸 맞춤을 끄지 않고 이동 */
+let shWT=null,shTouch=false;function shWrap(){clearTimeout(shWT);shWT=setTimeout(()=>{if(shTouch)return;const f=shNear();if(f&&f.dataset.c)shTo(shReal(f.dataset.i))},260)}
 const shIdx=()=>{const f=shNear();return f?+f.dataset.i||0:0};
 /* 2026-12-13 DS: 넘김은 숫자·화살표 대신 작은 점(지금 카드만 길게). 점을 누르면 그 카드로 */
 function shPos(){const p=$("shPos");if(!p)return;const n=SHB.length||1,i=shIdx();
@@ -2391,6 +2429,11 @@ $("cards").addEventListener("click",e=>{const o=e.target.closest(".qopt");
   /* 보기를 고르지 않고 빈 곳을 누르면 바로 정답 공개 */
   const qz=!o&&!e.target.closest("button,a")&&e.target.closest(".card")===cards[idx]?cards[idx].querySelector(".quiz:not(.done)"):null;
   if(o||qz){const q=o?o.closest(".quiz"):qz;if(q.classList.contains("done"))return;q.classList.add("done");const ans=+q.dataset.ans,al=+q.dataset.all,v=o?+o.dataset.v:null;
+    if(q.dataset.kind==="crowd"){const cd=q.closest(".card"),ok=q.querySelectorAll(".qopt")[ans];q.querySelectorAll(".qopt").forEach(b=>{b.disabled=true;if(+b.dataset.v===ans)b.classList.add("right")});if(o&&v!==ans)o.classList.add("wrong");
+      cd.querySelector(".qhint").textContent=v===null?`정답은 약 ${ok.textContent}이에요.`:v===ans?"정답이에요!":`아쉬워요. 정답은 약 ${ok.textContent}이에요.`;
+      const show=skip=>{if(!cd._cqShow)return;cd._cqShow=null;clearTimeout(cd._cqT);const res=q.querySelector(".qres");res.hidden=false;if(!skip)res.querySelectorAll(".big").forEach(b=>countUp(cd,b,1100))};
+      cd._cqShow=show;cd._cqT=setTimeout(()=>show(false),900);cd._busy=performance.now()+900;
+      cd.dataset.dur="8000";$("tapNext").hidden=false;cancelAnimationFrame(raf);remain=8000;if(!paused)tick();return}
     q.querySelectorAll(".qopt").forEach(b=>{b.disabled=true;if(+b.dataset.v===ans)b.classList.add("right")});if(o&&v!==ans)o.classList.add("wrong");
     const res=q.querySelector(".qres");res.hidden=false;res.querySelectorAll(".f").forEach(f=>f.classList.add("grow"));
     q.closest(".card").querySelector(".qhint").textContent=v===null?`정답은 ${ans}%예요.`:v===ans?"정답이에요!":`아쉬워요. 정답은 ${ans}%예요.`;
@@ -2430,15 +2473,59 @@ function go(n){idx=Math.max(0,Math.min(cards.length-1,n));
   clearTimeout(askT);cards.forEach(c=>c.classList.toggle("asking",c===cards[idx]&&c.classList.contains("qa")));
   cancelAnimationFrame(raf);remain=+cards[idx].dataset.dur;
   if(cards[idx].querySelector("#shr"))buildShares();
+  if(cards[idx].querySelector(".tl .dots"))tlFx(cards[idx]);
   if(cards[idx].classList.contains("asking")){askT=setTimeout(reveal,2600);return}
   if(remain&&!paused)tick()}
 let askT=null;
-function reveal(){const c=cards[idx];if(!c||!c.classList.contains("asking"))return;clearTimeout(askT);c.classList.remove("asking");remain=+c.dataset.dur;if(remain&&!paused)tick()}
+function reveal(){const c=cards[idx];if(!c||!c.classList.contains("asking"))return;clearTimeout(askT);c.classList.remove("asking");revealFx(c);remain=+c.dataset.dur;if(remain&&!paused)tick()}
+/* ===== 시안 2026-12-15: 답 공개 연출 (option-B) ===== */
+function slotName(c,T,el){if(!el)return;const win=el.dataset.win||el.textContent;el.dataset.win=win;
+  const pool=[...new Set([...document.querySelectorAll("#cards .tile .tn,#cards .plist .pr span")].map(x=>(x.dataset.win||x.textContent).trim()).filter(x=>x&&x!==win&&!x.includes("·")))];if(!pool.length)return;
+  const h=Math.ceil(parseFloat(getComputedStyle(el).lineHeight)||el.getBoundingClientRect().height),N=16,L=[];for(let i=0;i<N;i++)L.push(pool[i%pool.length]);L.push(win);
+  el.classList.add("slot");el.style.height=h+"px";el.innerHTML=`<span class="reel">${L.map(x=>`<span style="height:${h}px;line-height:${h}px">${x}</span>`).join("")}</span>`;c.classList.add("slot-run");c.dataset.dur=Math.max(+c.dataset.dur,10500);
+  const reel=el.firstChild;T(()=>{reel.style.transition="transform 1.8s cubic-bezier(.12,.75,.22,1)";reel.style.transform=`translateY(${-(L.length-1)*h}px)`},500);
+  T(()=>{el.classList.remove("slot");el.style.height="";el.textContent=win;c.classList.remove("slot-run")},2400);return true}
+function countUp(c,big,D){const to=+(big.dataset.to||big.textContent.replace(/[^0-9]/g,""));big.dataset.to=to;big.textContent=to.toLocaleString();const bw=big.getBoundingClientRect().width;
+  big.style.display="inline-block";big.style.minWidth=bw+"px";big.style.textAlign="right";const t0=performance.now();c._busy=Math.max(c._busy||0,t0+D+100);
+  const st=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);big.textContent=Math.round(to*e).toLocaleString();if(k<1&&!big._stop)requestAnimationFrame(st);else{big.textContent=to.toLocaleString();big.style.display=big.style.minWidth=big.style.textAlign="";big._stop=false}};big.textContent="0";requestAnimationFrame(st)}
+/* 시즌 타임라인: 처음엔 모든 점을 같게, 잠시 뒤 직관한 경기 점이 차례로 밝아짐 */
+function tlFx(c){(c._fx||[]).forEach(clearTimeout);c._fx=[];c.classList.remove("fx-skip");const tl=c.querySelector(".tl .dots").closest(".tl"),ds=[...tl.querySelectorAll(".d.go")];
+  ds.forEach(d=>d.classList.remove("lit"));tl.classList.add("prep");const S=900,G=Math.max(40,Math.min(90,1400/Math.max(1,ds.length)));
+  ds.forEach((d,k)=>c._fx.push(setTimeout(()=>d.classList.add("lit"),S+k*G)));c._fx.push(setTimeout(()=>tl.classList.remove("prep"),S+ds.length*G+400));c._busy=performance.now()+S+ds.length*G+400}
+/* 연출 중 탭: 다음 카드로 넘기지 않고 연출만 끝 화면으로 건너뜀 */
+function skipFx(c){if(!c)return;if(c._cqShow)c._cqShow(true);(c._fx||[]).forEach(clearTimeout);c._fx=[];if(c._raf)cancelAnimationFrame(c._raf);c._busy=0;c.classList.add("fx-skip");
+  c.querySelectorAll(".roul").forEach(x=>x.remove());c.querySelectorAll(".slot").forEach(el=>{el.classList.remove("slot");el.style.height="";el.textContent=el.dataset.win});
+  const big=c.querySelector(".vis .big");if(big&&big.dataset.to){big.textContent=(+big.dataset.to).toLocaleString();big.style.display=big.style.minWidth=big.style.textAlign=""}
+  c.querySelectorAll(".tl.prep").forEach(tl=>{tl.querySelectorAll(".d.go").forEach(d=>d.classList.add("lit"));tl.classList.remove("prep")});c.querySelectorAll(".big").forEach(b=>{if(b.dataset.to)b._stop=true});
+  c.classList.remove("rl-run","slot-run")}
+function revealFx(c){(c._fx||[]).forEach(clearTimeout);c._fx=[];if(c._raf)cancelAnimationFrame(c._raf);c.querySelectorAll(".roul").forEach(x=>x.remove());c.classList.remove("rl-run","slot-run");c.querySelectorAll(".slot").forEach(el=>{el.classList.remove("slot");el.style.height="";el.textContent=el.dataset.win});
+  c._busy=0;c.classList.remove("fx-skip");/* 동작 줄이기 설정이어도 연출은 보여 줌(DS 요청) */const T=(f,ms)=>c._fx.push(setTimeout(f,ms)),busy=ms=>{c._busy=Math.max(c._busy||0,performance.now()+ms)};
+  /* ① 카운트업 */
+  const big=c.querySelector(".vis .big");
+  if(big){const to=+(big.dataset.to||big.textContent.replace(/[^0-9]/g,""));big.dataset.to=to;big.textContent=to.toLocaleString();const bw=big.getBoundingClientRect().width;big.style.display="inline-block";big.style.minWidth=bw+"px";big.style.textAlign="right";const t0=performance.now(),D=900;
+    const st=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);big.textContent=Math.round(to*e).toLocaleString();if(k<1)c._raf=requestAnimationFrame(st);else{big.style.display=big.style.minWidth=big.style.textAlign=""}};big.textContent="0";c._raf=requestAnimationFrame(st);busy(D+100)}
+  /* ④ 이름 슬롯: 평점 1위 이름 (골 넣은 선수 카드는 DS 요청으로 연출 없음) */
+    if(slotName(c,T,c.querySelector(".tiles .tile:not(.lk)>.tn")))busy(2400);
+  if(c.querySelector(".fcard"))busy(1300);
+  /* ② 룰렛 */
+  const ft=c.querySelector(".ftype");
+  if(ft){const svg=ft.querySelector("svg"),W=svg.getBoundingClientRect().width,K=["twelve","win","loyal","away","home","goal"],pk=Math.max(0,K.indexOf(ft.dataset.k));
+    const vr=c.querySelector(".vis").getBoundingClientRect(),sr=svg.getBoundingClientRect(),cx=sr.left+sr.width/2-vr.left-vr.width/2,cy=sr.top+sr.height/2-vr.top-vr.height/2;
+    const S=W*.42,R=W*.66,rg=document.createElement("div");rg.className="roul";rg.setAttribute("aria-hidden","true");
+    rg.innerHTML=K.map(k=>`<span class="re" style="width:${S}px;margin:${-S/2}px 0 0 ${-S/2}px">${typeSVG(k)}</span>`).join("");
+    c.querySelector(".vis").appendChild(rg);c.classList.add("rl-run");c.dataset.dur=Math.max(+c.dataset.dur,11500);
+    const it=[...rg.children],end=720+(((-90-pk*60)%360)+360)%360,D=1900,t0=performance.now();
+    const place=a=>it.forEach((el,i)=>{const r=(i*60+a)*Math.PI/180;el._x=cx+R*Math.cos(r);el._y=cy+R*Math.sin(r);el.style.transform=`translate(${el._x}px,${el._y}px)`;el.style.opacity=i===pk||a<end-1?1:1});
+    const spin=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);place(end*e);if(k<1)c._raf=requestAnimationFrame(spin)};place(0);c._raf=requestAnimationFrame(spin);
+    T(()=>{it.forEach((el,i)=>{if(i===pk){el.style.transition="transform .55s cubic-bezier(.2,1.3,.4,1)";el.classList.add("win");el.style.transform=`translate(${cx}px,${cy}px) scale(${W/(S*.72)})`;return}
+      const dx=el._x-cx,dy=el._y-cy,rot=(i%2?1:-1)*(30+i*8);el.style.transition=`transform .5s cubic-bezier(.5,0,.9,.4) ${i*40}ms,opacity .5s ${i*40}ms`;el.style.transform=`translate(${cx+dx*3.4}px,${cy+dy*3.4}px) rotate(${rot}deg) scale(.6)`;el.style.opacity=0})},D+150);
+    busy(D+1500);T(()=>{rg.remove();c.classList.remove("rl-run")},D+800)}}
 function tick(){startT=performance.now();const total=+cards[idx].dataset.dur,bar=$("bars").children[idx].firstChild,base=total-remain;
   const step=t=>{const el=base+(t-startT);bar.style.width=Math.min(100,el/total*100)+"%";if(el>=total){next();return}raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
 function pause(){if(paused)return;paused=true;clearTimeout(askT);cancelAnimationFrame(raf);remain=Math.max(0,remain-(performance.now()-startT));$("pause").textContent="▶";$("pause").setAttribute("aria-label","재생")}
 function resume(){if(!paused)return;paused=false;$("pause").textContent="❚❚";$("pause").setAttribute("aria-label","일시정지");if(cards[idx].classList.contains("asking")){askT=setTimeout(reveal,1200);return}if(+cards[idx].dataset.dur)tick()}
-const next=()=>{if(cards[idx].classList.contains("asking")){reveal();return}if(idx<cards.length-1)go(idx+1)},prev=()=>go(idx-1);
+const fxBusy=()=>{const c=cards[idx];return !!(c&&c._busy&&performance.now()<c._busy)};
+const next=()=>{if(fxBusy()){skipFx(cards[idx]);return}if(cards[idx].classList.contains("asking")){reveal();return}if(idx<cards.length-1)go(idx+1)},prev=()=>{if(fxBusy()){skipFx(cards[idx]);return}go(idx-1)};
 const toSetup=()=>{cancelAnimationFrame(raf);$("story").hidden=true;$("stage").classList.remove("storymode");document.body.classList.remove("storybg");showStep2()};
 $("pause").onclick=()=>paused?resume():pause();
 $("tapNext").onclick=next;$("tapPrev").onclick=prev;$("navNext").onclick=next;$("navPrev").onclick=prev;$("close").onclick=toSetup;
@@ -2448,7 +2535,7 @@ $("story").addEventListener("pointerdown",e=>{if(e.target.closest(".interactive,
 $("story").addEventListener("pointerup",()=>clearTimeout(holdT));
 function wireEnd(){
   $("replay").onclick=()=>go(0);$("edit").onclick=toSetup;
-  $("saveimg").onclick=saveImage;if(canShareFiles()){$("shareimg").hidden=false;$("shareimg").onclick=shareImage}$("saveall").onclick=saveAll;$("shPrev").onclick=()=>shGo(-1);$("shPos").onclick=e=>{const d=e.target.closest(".shd");if(d)shTo(shReal([...d.parentNode.children].indexOf(d)),true)};$("shNext").onclick=()=>shGo(1);$("shr").addEventListener("scroll",()=>{shPos();shWrap()},{passive:true});if(window.ResizeObserver)new ResizeObserver(()=>{const el=$("shr");if(!el.dataset.init)shInit();else{const i=shIdx();shTo(shReal(i))}}).observe($("shr"));
+  $("saveimg").onclick=saveImage;if(canShareFiles()){$("shareimg").hidden=false;$("shareimg").onclick=shareImage}$("saveall").onclick=saveAll;$("shPrev").onclick=()=>shGo(-1);$("shPos").onclick=e=>{const d=e.target.closest(".shd");if(d)shTo(shReal([...d.parentNode.children].indexOf(d)),true)};$("shNext").onclick=()=>shGo(1);$("shr").addEventListener("scroll",()=>{shPos();shWrap()},{passive:true});$("shr").addEventListener("touchstart",()=>{shTouch=true;clearTimeout(shWT)},{passive:true});["touchend","touchcancel"].forEach(t=>$("shr").addEventListener(t,()=>{shTouch=false;shWrap()},{passive:true}));if(window.ResizeObserver)new ResizeObserver(()=>{const el=$("shr");if(!el.dataset.init)shInit();else{const i=shIdx();shTo(shReal(i))}}).observe($("shr"));
 }
 
 /* ================= BOOT ================= */
