@@ -630,7 +630,7 @@ html body .card .shcta{margin:20px auto 0;width:fit-content;max-width:none;font-
 .shzoom .zpos{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#fff;font:600 14px var(--mono,monospace);opacity:.8}
 .shzoom button{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:22px}
 @keyframes shz{from{opacity:0}to{opacity:1}}
-/* 2026-12-15 DS: 저장 화면 — 버튼을 작게, 간격을 조금 좁히고 그만큼 미리보기 카드를 키움.
+/* 2026-12-15 DS: 저장 화면 — 제목을 '공유해 보세요'로 바꾸고 아래 공유 문구는 뺌. 버튼을 작게, 간격을 조금 좁히고 그만큼 미리보기 카드를 키움.
    폰: 주소창이 접히면(키 큰 화면) 더 크게, 펼친 짧은 화면(720 이하)은 간격을 더 줄임. 제목 크기는 그대로 */
 @media (max-width:699px){
  html body .card:has(.shr) .btns:not(.sm) .cta{font-size:14px;padding:8px 14px}
@@ -639,16 +639,16 @@ html body .card .shcta{margin:20px auto 0;width:fit-content;max-width:none;font-
  html body .card:has(.shr) .shr{margin:4px 0 6px!important}
  html body .card:has(.shr) .shnav{margin-bottom:8px}
  html body .card:has(.shr) .btns.sm{margin-top:8px}
- html body .card:has(.shr) .shr figure{--fw:min(68cqw,300px,max(120px,calc((100dvh - 372px)*9/16)))!important}
- html body .card:has(.shr) .shr{padding-inline:calc(50% - min(34cqw,150px,max(60px,calc((100dvh - 372px)*9/32))))!important}}
+ html body .card:has(.shr) .shr figure{--fw:min(68cqw,300px,max(120px,calc((100dvh - 341px)*9/16)))!important}
+ html body .card:has(.shr) .shr{padding-inline:calc(50% - min(34cqw,150px,max(60px,calc((100dvh - 341px)*9/32))))!important}}
 @media (max-width:699px) and (max-height:760px){
- html body .card:has(.shr) .shr figure{--fw:min(68cqw,300px,max(90px,calc((100dvh - 372px)*9/16)))!important}
- html body .card:has(.shr) .shr{padding-inline:calc(50% - min(34cqw,150px,max(45px,calc((100dvh - 372px)*9/32))))!important}}
+ html body .card:has(.shr) .shr figure{--fw:min(68cqw,300px,max(90px,calc((100dvh - 341px)*9/16)))!important}
+ html body .card:has(.shr) .shr{padding-inline:calc(50% - min(34cqw,150px,max(45px,calc((100dvh - 341px)*9/32))))!important}}
 @media (max-width:699px) and (max-height:720px){
  html body .card:has(.shr){padding-top:62px}
  html body .card:has(.shr) h2{margin-top:4px}
- html body .card:has(.shr) .shr{padding-inline:calc(50% - min(34cqw,150px,max(45px,calc((100dvh - 356px)*9/32))))!important}
- html body .card:has(.shr) .shr figure{--fw:min(68cqw,300px,max(90px,calc((100dvh - 356px)*9/16)))!important}
+ html body .card:has(.shr) .shr{padding-inline:calc(50% - min(34cqw,150px,max(45px,calc((100dvh - 325px)*9/32))))!important}
+ html body .card:has(.shr) .shr figure{--fw:min(68cqw,300px,max(90px,calc((100dvh - 325px)*9/16)))!important}
  html body .card:has(.shr) .btns.sm{margin-top:6px}}
 /* PC·태블릿(700px 이상): 미리보기 카드 상한 200→280px */
 @media (min-width:700px){
@@ -657,8 +657,8 @@ html body .card .shcta{margin:20px auto 0;width:fit-content;max-width:none;font-
  html body .card:has(.shr) .shnav{margin-bottom:12px}
  html body .card .shcta{margin-top:10px}
  html body .card:has(.shr) .btns.sm{margin-top:8px}
- .storymode .shr figure{flex-basis:min(280px,max(90px,calc((100vh - 455px)*9/16)))!important}
- .storymode .shr{padding-inline:calc(50% - min(140px,max(45px,calc((100vh - 455px)*9/32))))!important}}
+ .storymode .shr figure{flex-basis:min(280px,max(90px,calc((100vh - 422px)*9/16)))!important}
+ .storymode .shr{padding-inline:calc(50% - min(140px,max(45px,calc((100vh - 422px)*9/32))))!important}}
 /* 2026-12-15 DS: 카드 목록 넘김 화살표는 목록 안쪽(결산 화면 ←/→와 겹치지 않게), 원 없이 희미한 굵은 꺾쇠. 올리면 진하게 */
 .shwrap #shPrev{left:12px!important}.shwrap #shNext{right:12px!important}
 .shwrap .shb{background:none!important;border-radius:0!important;width:36px!important;height:56px!important;font-size:0!important;color:#fff;opacity:.45;filter:drop-shadow(0 1px 4px rgba(0,0,0,.55));transition:opacity .15s}
@@ -2118,10 +2118,9 @@ function buildCards(){
   C.push(card("team-dark",9000,`<div class="eyebrow rise">나의 2026 선수 카드</div><h2 class="rise">종합 ${FC.ovr}</h2><p class="rise">가장 높은 능력치는 <b>${FC.top.k} ${FC.top.v}</b>. ${josa(fairy.h,"이","가")} 된 이유가 숫자에 다 있어요.</p>`,
     fcardHTML(FC,t),{ask:"당신을 선수 카드로<br>만든다면?"}));
   shareData={t,n,me,fairy,goals,aud,dist,FC,PS,RS,bestG:best&&best.tags.length?best:null};
-  C.push(card("team-dark",0,`<h2 class="rise">마음에 드는 장면을<br>저장해 보세요</h2>
+  C.push(card("team-dark",0,`<h2 class="rise">마음에 드는 장면을<br>공유해 보세요</h2>
     <div class="interactive rise"><div class="shwrap"><button type="button" class="shb" id="shPrev" aria-label="이전 카드">‹</button><div class="shr" id="shr" aria-label="공유 카드 목록"></div><button type="button" class="shb" id="shNext" aria-label="다음 카드">›</button></div><div class="shnav"><span id="shPos"></span></div>
     <div class="btns"><button class="cta" id="shareimg" type="button" hidden>공유하기</button><button class="cta" id="saveimg" type="button">이 카드 저장</button><button class="cta ghost" id="saveall" type="button">전체 저장</button></div>
-    <p class="shcta">친구들과 2026 직관을 공유해보세요!</p>
     <div class="btns sm"><button class="lnk" id="replay" type="button">다시 보기</button><button class="lnk" id="edit" type="button">경기 수정</button></div><div class="toast" id="toast" role="status"></div><p class="note">${ASOF[lg]}의 K리그 공식 기록으로 만들었어요.</p></div>`,"",{copy,share:true}));
   return C;
 }
