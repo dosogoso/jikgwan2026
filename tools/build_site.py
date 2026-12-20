@@ -58,11 +58,11 @@ head=f'''<!DOCTYPE html>
 <meta property="og:title" content="나의 2026 직관 결산">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{SITE_URL}/">
-<meta property="og:image" content="{SITE_URL}/og.png">
+<meta property="og:image" content="{SITE_URL}/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{SITE_URL}/og.png">
+<meta name="twitter:image" content="{SITE_URL}/og.png?v=2">
 </head>
 <body>
 '''
